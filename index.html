@@ -204,13 +204,16 @@
             .print-checklist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 12.5px; font-weight: 600; }
             .print-check-item { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; word-break: keep-all; }
             .print-check-box { width: 14px; height: 14px; border: 2px solid var(--tm); border-radius: 2px; flex-shrink: 0; margin-top: 1px; }
-            .print-note-list { font-size: 12.5px; color: #334155; line-height: 1.55; margin: 0 0 12px 0; padding-left: 18px; word-break: keep-all; }
+            .print-note-list { font-size: 12.5px; color: #334155; line-height: 1.55; margin: 0; padding-left: 18px; word-break: keep-all; }
             .print-note-list li { margin-bottom: 6px; }
-            .print-qr-box { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border: 2px solid #1e293b; border-radius: 6px; background: #f8fafc !important; margin-bottom: 12px; }
-            .print-qr-box img { width: 110px; height: 110px; border: 1px solid #1e293b; background: #fff; flex-shrink: 0; }
-            .print-qr-box .qr-copy { font-size: 13.5px; line-height: 1.5; font-weight: 600; word-break: keep-all; }
-            .print-qr-box .qr-copy strong { color: var(--tm); font-size: 15px; display: block; margin-bottom: 4px; }
-            .print-qr-box .qr-url { color: #475569; font-size: 12px; word-break: break-all; font-weight: 500; margin-top: 6px; }
+            .print-note-list li:last-child { margin-bottom: 0; }
+            .print-seat-qr-row { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 10px; align-items: stretch; margin-top: 10px; margin-bottom: 4px; }
+            .print-seat-qr-row .print-checklist { margin: 0; height: 100%; box-sizing: border-box; }
+            .print-qr-box { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 14px 12px; border: 2px solid #1e293b; border-radius: 6px; background: #f8fafc !important; margin: 0; height: 100%; box-sizing: border-box; }
+            .print-qr-box img { width: 118px; height: 118px; border: 1px solid #1e293b; background: #fff; flex-shrink: 0; }
+            .print-qr-box .qr-copy { font-size: 12.5px; line-height: 1.45; font-weight: 600; word-break: keep-all; }
+            .print-qr-box .qr-copy strong { color: var(--tm); font-size: 14px; display: block; margin-bottom: 4px; }
+            .print-qr-box .qr-url { color: #475569; font-size: 11px; word-break: break-all; font-weight: 500; margin-top: 4px; }
         }
     </style>
 </head>
@@ -279,7 +282,7 @@
             <div class="print-page">
             <div class="print-header-top">
                 <img src="assets/images/qb-logo.png" alt="큐비글로벌">
-                <div class="print-doc-no">문서번호: TM-270807-HANOI · 1/2</div>
+                <div class="print-doc-no">문서번호: TM-270807-HANOI</div>
             </div>
             <div class="print-title">[고달초등학교] ANS 하노이 학교방문 5박 6일 일정표</div>
             <p class="print-subtitle">※ 본 일정표는 안내 초안이며,<br>항공·현지 기상 및 교통 상황에 따라 유연하게 진행됩니다.</p>
@@ -472,7 +475,7 @@
             <div class="print-page print-page-2">
             <div class="print-header-top">
                 <img src="assets/images/qb-logo.png" alt="큐비글로벌">
-                <div class="print-doc-no">문서번호: TM-270807-HANOI · 2/2</div>
+                <div class="print-doc-no">문서번호: TM-270807-HANOI</div>
             </div>
             <div class="print-title">해외여행 준비물 · 스마트 가이드북</div>
             <p class="print-subtitle">※ 베트남 하노이 일정에 맞춰 현장에서 바로 체크하고,<br>QR로 스마트 가이드북을 열어 주세요.</p>
@@ -503,28 +506,30 @@
                         <div class="print-check-item"><span class="print-check-box"></span>인천 T2<br>출발 최소 2시간 30분 전 도착</div>
                     </div>
                 </div>
-                <div class="print-checklist" style="margin-top:10px">
-                    <h2>□ 좌석 · 체크인 · 보조배터리</h2>
-                    <ul class="print-note-list">
-                        <li><strong>대한항공 온라인 체크인</strong><br>
-                            항공권 발권(E-티켓 발행) 완료 후,<br>
-                            출발 48시간 전 ~ 1시간 전.<br>
-                            가는 편 KE447 : 8/5 (목) 18:55 오픈<br>
-                            오는 편 KE442 : 8/10 (화) 12:05 오픈</li>
-                        <li><strong>인천 T2 체크인</strong><br>
-                            제2여객터미널 대한항공 카운터.<br>
-                            하노이 도착 후 지정 장소에서 현지 가이드와 미팅합니다.</li>
-                        <li><strong>보조배터리·전자담배</strong><br>
-                            위탁 금지 · 기내 사용·충전 금지 · 선반 보관 금지<br>
-                            절연·투명백 개별 보관 · 1인 최대 2개 · 160Wh 초과 불가</li>
-                    </ul>
-                </div>
-                <div class="print-qr-box">
-                    <img src="assets/images/guidebook-qr.png" alt="스마트 가이드북 QR">
-                    <div class="qr-copy">
-                        <strong>스마트 가이드북 QR</strong>
-                        스마트폰으로 스캔하면 스마트 가이드북을 열 수 있습니다.
-                        <div class="qr-url">https://indadady.github.io/270807_hanoi/</div>
+                <div class="print-seat-qr-row">
+                    <div class="print-checklist">
+                        <h2>□ 좌석 · 체크인 · 보조배터리</h2>
+                        <ul class="print-note-list">
+                            <li><strong>대한항공 온라인 체크인</strong><br>
+                                항공권 발권(E-티켓 발행) 완료 후,<br>
+                                출발 48시간 전 ~ 1시간 전.<br>
+                                가는 편 KE447 : 8/5 (목) 18:55 오픈<br>
+                                오는 편 KE442 : 8/10 (화) 12:05 오픈</li>
+                            <li><strong>인천 T2 체크인</strong><br>
+                                제2여객터미널 대한항공 카운터.<br>
+                                하노이 도착 후 지정 장소에서<br>현지 가이드와 미팅합니다.</li>
+                            <li><strong>보조배터리·전자담배</strong><br>
+                                위탁 금지 · 기내 사용·충전 금지 · 선반 보관 금지<br>
+                                절연·투명백 개별 보관 · 1인 최대 2개 · 160Wh 초과 불가</li>
+                        </ul>
+                    </div>
+                    <div class="print-qr-box">
+                        <img src="assets/images/guidebook-qr.png" alt="스마트 가이드북 QR">
+                        <div class="qr-copy">
+                            <strong>스마트 가이드북 QR</strong>
+                            스마트폰으로 스캔하면<br>스마트 가이드북을 열 수 있습니다.
+                            <div class="qr-url">https://indadady.github.io/270807_hanoi/</div>
+                        </div>
                     </div>
                 </div>
             </div>
