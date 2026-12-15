@@ -474,9 +474,9 @@
                 <section id="home" class="hero-bg min-h-[88vh] flex items-center justify-center text-center px-4 py-16 relative">
             <div class="absolute inset-0 bg-gradient-to-b from-slate-900/20 via-transparent to-slate-900/50 pointer-events-none"></div>
             <div class="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
-                <div class="flex items-center justify-center gap-4 mb-5">
-                    <img src="assets/images/godal-logo.png" alt="고달초등학교" class="h-14 w-14 md:h-16 md:w-16 object-contain drop-shadow-lg bg-transparent">
-                    <img src="assets/images/qb-logo.png" alt="큐비글로벌" class="h-10 md:h-12 object-contain drop-shadow-lg bg-transparent mix-blend-normal">
+                <div class="flex items-center justify-center gap-5 mb-5">
+                    <img src="assets/images/godal-logo-clear.png" alt="고달초등학교" class="h-14 w-14 md:h-[4.25rem] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,.45)] bg-transparent border-0 shadow-none">
+                    <img src="assets/images/qb-logo-hero.png" alt="큐비글로벌" class="h-9 md:h-11 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,.45)] bg-transparent border-0 shadow-none">
                 </div>
                 <p class="text-xs md:text-sm font-bold tracking-[0.28em] text-blue-100 mb-3">고달초등학교 · Alfred Nobel School(ANS) · 5박 6일</p>
                 <h1 class="text-4xl md:text-6xl font-black tracking-tight drop-shadow-2xl font-[Nanum_Myeongjo] leading-tight text-white">ANS 하노이<br>학교방문</h1>
@@ -684,7 +684,7 @@
                         <button type="button" onclick="mapZoom(-1)" aria-label="축소">−</button>
                     </div>
                 </div>
-                <p id="map-hint" class="text-center text-xs text-tm font-bold mt-4">전체 여정 — 인천 ↔ 하노이 직항(점선) + 하노이·ANS·밧짱 전용차량 실제 도로 동선</p>
+                <p id="map-hint" class="text-center text-xs text-tm font-bold mt-4">전체 여정 — 고달초 → 인천 ↔ 하노이 직항(점선) + 하노이·ANS·밧짱 전용차량 실제 도로 동선</p>
             </div>
         </section>
 
@@ -1160,10 +1160,6 @@
 
     <footer class="bg-slate-100 pt-8 pb-20 text-center no-print border-t px-4">
         <div class="max-w-3xl mx-auto w-full space-y-4">
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <img src="assets/images/qb-logo.png" alt="큐비글로벌" class="h-7 object-contain">
-                <img src="assets/images/godal-logo.png" alt="고달초" class="h-9 w-9 object-contain bg-transparent">
-            </div>
             <div class="w-full px-4 py-3 rounded-xl bg-slate-200/70 border border-slate-300 text-[11px] text-slate-600 leading-relaxed text-left">
                 <p class="font-bold text-slate-800 mb-0.5">
                     <i class="fa-solid fa-shield-halved text-[#004098] mr-1"></i> 지적재산권 보호 및 외부 유출 금지 안내
@@ -1377,6 +1373,7 @@
         let activeBus = null;
         const osrmCache = {};
         const spots = {
+            godal: { coords:[35.296692, 127.342081], title:'고달초(곡성)', color:'#16a34a', icon:'🏫' },
             icn: { coords:[37.4602, 126.4407], title:'인천공항 T2', color:'#64748b', icon:'✈️' },
             han: { coords:[21.2212, 105.8072], title:'하노이 노이바이', color:'#0ea5e9', icon:'🛬' },
             hotel: { coords:[21.0305, 105.7790], title:'아라벨 스위트', color:'#004098', icon:'🏨' },
@@ -1388,37 +1385,42 @@
             batrang: { coords:[20.9756, 105.9153], title:'밧짱 도자기', color:'#f59e0b', icon:'🏺' },
         };
         const LEG_INFO = {
+            'godal>icn': { label: '고달초 → 인천공항', time: '전용차량·이동' },
+            'icn>godal': { label: '인천공항 → 고달초', time: '전용차량·이동' },
             'icn>han': { label: 'KE447 직항', time: '약 4시간 40분\n18:55 → 21:35' },
             'han>icn': { label: 'KE442 직항', time: '약 4시간 30분\n12:05 → 18:35' }
         };
-        const HOME_KEYS = ['icn'];
+        const HOME_KEYS = ['godal'];
         const mapHints = {
-            all: '전체 여정 — 인천 ↔ 하노이 직항(점선) + 하노이·ANS·밧짱 전용차량 실제 도로 동선',
-            day1: '1일차 동선 — 인천공항 ✈️ 하노이공항 → 호텔',
+            all: '전체 여정 — 고달초 → 인천 ↔ 하노이 직항(점선) + 하노이·ANS·밧짱 전용차량 실제 도로 동선',
+            day1: '1일차 동선 — 고달초 → 인천공항 ✈️ 하노이공항 → 호텔',
             day2: '2일차 동선 — 호텔 → 바딘 → 오페라 → 기찻길 → 호안끼엠 → 호텔',
             day3: '3일차 동선 — 호텔 → ANS 학교 → 호텔',
             day4: '4일차 동선 — 호텔 → ANS 학교 → 호텔',
             day5: '5일차 동선 — 호텔 → 밧짱 도자기 → 호텔',
-            day6: '6일차 동선 — 호텔 → 하노이공항 ✈️ 인천'
+            day6: '6일차 동선 — 호텔 → 하노이공항 ✈️ 인천 → 고달초'
         };
         const routes = {
             all: {
-                points: ['icn','han','hotel','badinh','opera','train','hoankiem','ans','batrang'],
-                maxZoom: 10,
+                points: ['godal','icn','han','hotel','badinh','opera','train','hoankiem','ans','batrang'],
+                maxZoom: 6,
                 lines: [
+                    { pts: ['godal','icn'], color: '#16a34a' },
                     { pts: ['icn','han'], color: '#004098', mode: 'air' },
                     { pts: ['han','hotel'], color: '#0ea5e9' },
                     { pts: ['hotel','badinh','opera','train','hoankiem','hotel'], color: '#10b981' },
                     { pts: ['hotel','ans','hotel'], color: '#8b5cf6' },
                     { pts: ['hotel','batrang','hotel'], color: '#f59e0b' },
                     { pts: ['hotel','han'], color: '#ec4899' },
-                    { pts: ['han','icn'], color: '#004098', mode: 'air' }
+                    { pts: ['han','icn'], color: '#004098', mode: 'air' },
+                    { pts: ['icn','godal'], color: '#16a34a' }
                 ]
             },
             day1: {
-                points: ['icn','han','hotel'],
-                maxZoom: 12,
+                points: ['godal','icn','han','hotel'],
+                maxZoom: 6,
                 lines: [
+                    { pts: ['godal','icn'], color: '#16a34a' },
                     { pts: ['icn','han'], color: '#004098', mode: 'air' },
                     { pts: ['han','hotel'], color: '#0ea5e9' }
                 ]
@@ -1444,11 +1446,12 @@
                 lines: [{ pts: ['hotel','batrang','hotel'], color: '#f59e0b' }]
             },
             day6: {
-                points: ['hotel','han','icn'],
-                maxZoom: 11,
+                points: ['hotel','han','icn','godal'],
+                maxZoom: 6,
                 lines: [
                     { pts: ['hotel','han'], color: '#ec4899' },
-                    { pts: ['han','icn'], color: '#004098', mode: 'air' }
+                    { pts: ['han','icn'], color: '#004098', mode: 'air' },
+                    { pts: ['icn','godal'], color: '#16a34a' }
                 ]
             }
         };
