@@ -41,11 +41,28 @@
         body { font-family: 'Noto Sans KR', sans-serif; background: #f8fafc; color: #1e293b; word-break: keep-all; }
 
         .hero-bg {
-            background: linear-gradient(rgba(15, 23, 42, 0.28), rgba(0, 64, 152, 0.58)), url('assets/images/hero.jpg');
-            background-size: cover; background-position: center; background-attachment: fixed;
+            background:
+                linear-gradient(180deg, rgba(8, 20, 40, 0.42) 0%, rgba(0, 64, 152, 0.55) 48%, rgba(8, 24, 48, 0.72) 100%),
+                url('assets/images/hero.jpg');
+            background-size: cover; background-position: center 42%; background-attachment: fixed;
         }
         .hero-bg img { background: transparent !important; box-shadow: none; }
-        @media(max-width:768px) { .hero-bg { background-attachment: scroll; } }
+        .hero-brand-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1rem; }
+        .hero-brand-chip {
+            display: inline-flex; align-items: center; gap: 0.7rem;
+            padding: 0.55rem 0.95rem 0.55rem 0.55rem;
+            border-radius: 9999px;
+            background: rgba(255,255,255,0.14);
+            border: 1px solid rgba(255,255,255,0.28);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+        }
+        .hero-brand-chip img { display: block; background: transparent !important; }
+        .hero-brand-chip .brand-label { text-align: left; line-height: 1.15; }
+        .hero-brand-chip .brand-label strong { display: block; color: #fff; font-size: 0.78rem; font-weight: 800; letter-spacing: -0.01em; }
+        .hero-brand-chip .brand-label span { display: block; color: rgba(219,234,254,0.92); font-size: 0.62rem; font-weight: 600; margin-top: 0.12rem; }
+        .hero-brand-x { color: rgba(255,255,255,0.55); font-weight: 800; font-size: 0.85rem; }
+        @media(max-width:768px) { .hero-bg { background-attachment: scroll; } .hero-brand-chip .brand-label strong { font-size: 0.72rem; } }
 
         #map-wrap { position: relative; z-index: 0; }
         #map { height: 420px; width: 100%; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,.1); z-index: 10; }
@@ -474,11 +491,20 @@
                 <section id="home" class="hero-bg min-h-[88vh] flex items-center justify-center text-center px-4 py-16 relative">
             <div class="absolute inset-0 bg-gradient-to-b from-slate-900/20 via-transparent to-slate-900/50 pointer-events-none"></div>
             <div class="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
-                <div class="flex items-center justify-center gap-5 mb-5">
-                    <img src="assets/images/godal-logo-clear.png" alt="고달초등학교" class="h-14 w-14 md:h-[4.25rem] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,.45)] bg-transparent border-0 shadow-none">
-                    <img src="assets/images/qb-logo-hero.png" alt="큐비글로벌" class="h-9 md:h-11 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,.45)] bg-transparent border-0 shadow-none">
+                <div class="hero-brand-row mb-6">
+                    <div class="hero-brand-chip">
+                        <img src="assets/images/godal-logo-clear.png" alt="고달초등학교" class="h-11 w-11 md:h-12 md:w-12 object-contain">
+                        <div class="brand-label">
+                            <strong>고달초등학교</strong>
+                            <span>Godal Elementary</span>
+                        </div>
+                    </div>
+                    <span class="hero-brand-x" aria-hidden="true">×</span>
+                    <div class="hero-brand-chip">
+                        <img src="assets/images/qb-logo-hero.png" alt="큐비글로벌" class="h-9 md:h-10 w-auto max-w-[9.5rem] md:max-w-[11rem] object-contain object-left">
+                    </div>
                 </div>
-                <p class="text-xs md:text-sm font-bold tracking-[0.28em] text-blue-100 mb-3">고달초등학교 · Alfred Nobel School(ANS) · 5박 6일</p>
+                <p class="text-xs md:text-sm font-bold tracking-[0.22em] text-blue-100 mb-3">고달초 × Alfred Nobel School(ANS) · 하노이 학교방문</p>
                 <h1 class="text-4xl md:text-6xl font-black tracking-tight drop-shadow-2xl font-[Nanum_Myeongjo] leading-tight text-white">ANS 하노이<br>학교방문</h1>
                 <p class="mt-4 text-sm md:text-base text-blue-50/95 font-medium">큐비글로벌 스마트 가이드북 안내 초안</p>
                 <p id="hero-date" class="text-sm md:text-base text-white font-bold bg-tm/80 inline-block px-6 py-2.5 rounded-2xl mt-5 backdrop-blur-sm shadow-xl tracking-wide">
