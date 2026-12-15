@@ -1,7 +1,8 @@
 ﻿# Image Credits — 270807_hanoi
 
-- hero.jpg — Hanoi Old Quarter / summer atmosphere, Wikimedia Commons (local copy)
-- og-thumb.jpg — Hanoi landmark / Hoan Kiem area, Wikimedia Commons (local copy; distinct from hero)
+- hero.jpg — Hoan Kiem Lake · Thê Húc Bridge blue hour (local; distinct from schedule thumbs)
+- og-thumb.jpg — Alfred Nobel School(ANS) Hanoi campus exterior (local; distinct from hero)
+- qb-emblem-clear.png — QB Global circular emblem, transparent PNG for hero brand chip
 - hotel.jpg, hotel-exterior.jpg, hotel-room.jpg — Aravelle Suites (or equivalent) publicity / provided assets (local)
 - day2-badinh.jpg, day2-mausoleum.jpg — Ba Dinh / Ho Chi Minh Mausoleum area, Wikimedia Commons
 - day2-opera.jpg, day4-opera.jpg — Hanoi Opera House, Wikimedia Commons
