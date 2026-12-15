@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-JLH9GD9SVR"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-JLH9GD9SVR');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고달초 하노이·하롱베이 가이드북</title>
+    <meta name="description" content="2027.08.07~08.12 고달초 하노이·하롱베이 5박 6일 스마트 가이드북 안내 초안 (TM-270807-HANOI)">
+    <meta name="tm-copyright" content="C-2026-059022">
+    <!-- TM-IP-REG:C-2026-059022 | TourMaker Smart Guidebook | Unauthorized reproduction prohibited -->
+    <meta property="og:title" content="고달초 하노이·하롱베이 가이드북">
+    <meta property="og:description" content="2027.08.07~12 · 대한항공 KE447/KE442 · 5박 6일 일정 안내 초안">
+    <meta property="og:image" content="https://indadady.github.io/270807_hanoi/assets/images/og-thumb.jpg">
+    <meta property="og:image:width" content="1920">
+    <meta property="og:image:height" content="1272">
+    <meta property="og:image:alt" content="하노이 올드쿼터 · 호안끼엠 전경">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{tm:'#004098', 'tm-dark':'#002d6b'}}}}</script>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <style>
+        :root { --tm: #004098; --tm-dark: #002d6b; }
+        body { font-family: 'Noto Sans KR', sans-serif; background: #f8fafc; color: #1e293b; word-break: keep-all; }
+
+        .hero-bg {
+            background: linear-gradient(rgba(15, 23, 42, 0.35), rgba(0, 64, 152, 0.72)), url('assets/images/hero.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+        @media(max-width:768px) { .hero-bg { background-attachment: scroll; } }
+
+        #map-wrap { position: relative; z-index: 0; }
+        #map { height: 420px; width: 100%; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,.1); z-index: 10; }
+        @media(min-width:1024px) { #map { height: 540px; } }
+        .leaflet-maplibre-gl { z-index: 0 !important; }
+        .leaflet-control-zoom { display: none !important; }
+        #map-distance {
+            position: absolute; top: 12px; right: 12px; z-index: 450;
+            min-width: 8rem; max-width: min(54vw, 14rem); text-align: right;
+            background: rgba(255,255,255,.94); backdrop-filter: blur(8px);
+            border-radius: 14px; padding: 10px 12px;
+            box-shadow: 0 8px 24px rgba(15,23,42,.14); border: 1px solid rgba(148,163,184,.35);
+            pointer-events: none;
+        }
+        @media (max-width: 380px) {
+            #map-distance { min-width: 7rem; padding: 8px 10px; }
+        }
+        #map-distance-time { white-space: pre-line; }
+        .map-zoom-btns {
+            position: absolute; left: 12px; bottom: 14px; z-index: 450;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .map-zoom-btns button {
+            width: 40px; height: 40px; border-radius: 12px; border: 1px solid #cbd5e1;
+            background: rgba(255,255,255,.96); color: #0f172a; font-size: 18px; font-weight: 800;
+            box-shadow: 0 4px 14px rgba(15,23,42,.12);
+        }
+        .map-zoom-btns button:active { transform: scale(.96); }
+        .custom-icon { background: transparent; border: none; }
+        #map, #map .leaflet-marker-icon { -webkit-tap-highlight-color: transparent; }
+        #map .leaflet-marker-icon:focus, #map .leaflet-marker-icon:focus-visible { outline: none !important; }
+        .map-pin-wrap { display: flex; flex-direction: column; align-items: center; }
+        .map-pin-dot {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; color: #fff;
+            border: 2px solid rgba(255,255,255,0.95);
+            box-shadow: 0 8px 16px rgba(15,23,42,0.18);
+        }
+        .map-pin-label {
+            margin-top: 3px; background: rgba(255,255,255,0.96); color: #0f172a;
+            font-size: 10px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.2;
+            padding: 2px 6px; border-radius: 6px; white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(15,23,42,0.12);
+        }
+        .map-bus {
+            font-size: 22px; line-height: 1;
+            filter: drop-shadow(0 4px 8px rgba(15,23,42,0.35));
+            transform-origin: center center; display: inline-block;
+        }
+        body.event-day section { scroll-margin-top: 112px; }
+        @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 80% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+        .leaflet-tooltip { font-family: 'Noto Sans KR', sans-serif !important; font-weight: 700 !important; color: #1e293b !important; border-radius: 8px !important; border: none !important; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1) !important; padding: 4px 10px !important; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .animate-fade-in-up { animation: fadeInUp .8s ease-out forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes lockShake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+        .shake { animation: lockShake .45s ease-in-out; }
+        body.tm-secure-select { -webkit-user-select: none; user-select: none; }
+        body.tm-secure-select input, body.tm-secure-select textarea { -webkit-user-select: text; user-select: text; }
+        section { scroll-margin-top: 70px; }
+
+        .timeline-dot { position: absolute; left: -25px; top: 4px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--tw-ring-color); background-color: var(--tw-bg-color); }
+        @media(max-width:1023px) { .timeline-dot { left: -20px; top: 6px; width: 14px; height: 14px; border-width: 2px; } }
+        .schedule-media { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+        @media(min-width:768px) { .schedule-media { flex-direction: row; align-items: flex-start; gap: 1rem; } .schedule-media .schedule-desc { flex: 1; min-width: 0; } }
+        .schedule-thumb { display: block; width: 100%; max-width: 12rem; aspect-ratio: 4/3; object-fit: cover; border-radius: 0.75rem; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(15,23,42,.08); flex-shrink: 0; }
+
+        .contact-row { display: flex; align-items: center; gap: 0.75rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: 0.75rem; padding: 0.875rem 1rem; }
+        .contact-badge { flex-shrink: 0; width: 3rem; text-align: center; font-size: 0.65rem; font-weight: 800; background: rgba(0,64,152,.25); color: #93c5fd; padding: 0.35rem 0.25rem; border-radius: 0.5rem; }
+
+        @media screen { #print-area { display: none !important; } }
+        @media print {
+            @page { size: A4 portrait; margin: 10mm 9mm; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            html, body { background: #fff !important; color: #0f172a !important; height: auto !important; overflow: visible !important; font-family: 'Noto Sans KR', sans-serif; }
+            header, footer, section:not(#print-area), .no-print, #toast, #custom-confirm, #phrase-modal, #event-day-bar, #guidebook-lock-modal { display: none !important; }
+            main, body { padding: 0 !important; margin: 0 !important; width: 100% !important; background: #fff !important; }
+
+            #print-area { display: block !important; width: 100%; box-sizing: border-box; }
+            .print-page { display: flex; flex-direction: column; min-height: 262mm; }
+            .print-page-2, .print-page-3 { page-break-before: always; break-before: page; }
+            .print-header-top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid var(--tm); padding-bottom: 12px; margin-bottom: 16px; }
+            .print-header-top img { height: 40px; }
+            .print-doc-no { font-size: 13px; color: #475569; font-weight: 700; }
+
+            .print-title { text-align: center; font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 6px; line-height: 1.35; letter-spacing: -0.03em; }
+            .print-subtitle { text-align: center; font-size: 12.5px; color: #475569; margin: 0 0 14px 0; font-weight: 500; }
+
+            .print-overview { display: flex; justify-content: space-between; flex-wrap: nowrap; gap: 10px; background: #f8fafc !important; border: 1px solid #94a3b8 !important; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; }
+            .print-overview .label { font-weight: 800; color: var(--tm); margin-right: 6px; }
+
+            .tm-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; border: 2px solid #1e293b !important; margin-bottom: 14px; }
+            .tm-table th { border: 1px solid #1e293b !important; background: #f8fafc !important; font-weight: 800; text-align: center; padding: 11px 8px !important; font-size: 14px; color: #0f172a; }
+            .tm-table td { border: 1px solid #1e293b !important; padding: 12px 14px !important; vertical-align: top; word-break: keep-all; line-height: 1.55; font-size: 13px; }
+            .tm-table tbody tr { page-break-inside: avoid; break-inside: avoid; }
+
+            .tm-col-date { width: 14%; text-align: center; font-weight: 800; background: #f8fafc !important; vertical-align: middle; line-height: 1.55; font-size: 13.5px !important; }
+            .tm-col-date .tm-date-sub { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-top: 4px; }
+            .tm-col-date .tm-date-area { display: block; font-size: 12px; font-weight: 700; color: var(--tm); margin-top: 8px; }
+            .tm-col-desc { width: 70%; }
+            .tm-col-meal { width: 16%; text-align: center; vertical-align: middle; }
+
+            .tm-day-divider td { border-top: 2.5px solid var(--tm) !important; }
+            .tm-time-flow { font-size: 13.5px !important; margin-bottom: 8px !important; font-weight: 600; }
+            .tm-time-tag { display: inline-block; color: var(--tm); font-weight: 800; margin-right: 6px; }
+            .tm-highlight { font-weight: 800; color: #0f172a; }
+
+            .tm-desc-list { list-style: none; margin: 6px 0 !important; padding-left: 4px; }
+            .tm-desc-list li { position: relative; padding-left: 14px; margin-bottom: 6px !important; line-height: 1.55; font-size: 13px; }
+            .tm-desc-list li::before { content: '■'; font-size: 8px; position: absolute; left: 0; top: 5px; color: var(--tm); }
+
+            .tm-hotel-divider { border: 0; border-top: 1px dashed #94a3b8; margin: 12px 0 8px 0; }
+            .tm-hotel-info { font-size: 13.5px !important; font-weight: 700; color: #0f172a; }
+
+            .tm-meal-wrapper { display: flex; flex-direction: column; gap: 12px; justify-content: center; height: 100%; text-align: left; padding-left: 4px; }
+            .tm-meal-simple { display: flex; align-items: flex-start; font-size: 13.5px !important; line-height: 1.4; color: #1e293b; }
+            .tm-meal-simple strong { color: var(--tm); margin-right: 4px; width: 22px; flex-shrink: 0; }
+            .tm-meal-menu { display: flex; flex-direction: column; font-weight: 600; }
+
+            .print-remarks { font-size: 12.5px; color: #64748b; text-align: right; font-weight: 500; margin: 4px 0 16px; line-height: 1.5; }
+            .print-footer-box { margin-top: auto; padding-top: 14px; display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #e2e8f0; }
+            .print-footer-box .brand-link { font-size: 12px; color: #6c757d; }
+            .print-footer-box .manager-info { text-align: right; border-left: 3px solid var(--tm); padding-left: 14px; }
+            .print-footer-box .manager-info .names { color: #0f172a; font-weight: 800; font-size: 14.5px; line-height: 1.45; }
+
+            .print-contacts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; padding: 12px 14px; background: #f8fafc !important; border: 1px solid #94a3b8 !important; border-radius: 6px; font-size: 13px; margin-top: 12px; margin-bottom: 10px; }
+            .print-contacts .pc-role { font-weight: 800; color: var(--tm); margin-right: 4px; }
+
+            .print-credit { margin-top: 10px; padding-top: 8px; text-align: center; }
+            .print-credit-text { font-size: 11.5px; color: #475569; font-weight: 500; }
+            .print-checklist { border: 2px solid #1e293b; border-radius: 6px; padding: 14px 16px; background: #fff !important; margin-bottom: 12px; }
+            .print-checklist h2 { font-size: 15px; font-weight: 800; color: var(--tm); margin: 0 0 10px 0; }
+            .print-checklist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 12.5px; font-weight: 600; }
+            .print-check-item { display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+            .print-check-box { width: 14px; height: 14px; border: 2px solid var(--tm); border-radius: 2px; flex-shrink: 0; margin-top: 1px; }
+            .print-note-list { font-size: 12.5px; color: #334155; line-height: 1.5; margin: 0 0 12px 0; padding-left: 18px; }
+            .print-qr-box { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border: 2px solid #1e293b; border-radius: 6px; background: #f8fafc !important; margin-bottom: 12px; }
+            .print-qr-box img { width: 110px; height: 110px; border: 1px solid #1e293b; background: #fff; flex-shrink: 0; }
+            .print-qr-box .qr-copy { font-size: 13.5px; line-height: 1.45; font-weight: 600; }
+            .print-qr-box .qr-copy strong { color: var(--tm); font-size: 15px; display: block; margin-bottom: 4px; }
+            .print-qr-box .qr-url { color: #475569; font-size: 12px; word-break: break-all; font-weight: 500; margin-top: 6px; }
+        }
+    </style>
+</head>
+<body class="antialiased pb-20 md:pb-0 relative tm-secure-select">
+
+    <!-- [Security Lock Modal] 출발 2주 전 자동 해제형 보안 잠금 (비번: 출발일 MMDD) -->
+    <div id="guidebook-lock-modal" class="fixed inset-0 z-[999] hidden items-center justify-center bg-slate-900/90 backdrop-blur-md px-4 no-print" role="dialog" aria-modal="true" aria-labelledby="guidebook-lock-title">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 md:p-8 shadow-2xl text-center border border-slate-100 animate-fade-in-up">
+            <div class="w-16 h-16 bg-blue-50 text-[#004098] rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 shadow-sm">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 id="guidebook-lock-title" class="text-xl font-bold text-slate-800 mb-1">보안 접속 인증</h3>
+            <p class="text-xs text-slate-500 mb-6 leading-relaxed">
+                본 가이드북은 저작권 및 일정 보호를 위해<br>
+                출발 2주 전까지 비밀번호 인증이 필요합니다.<br>
+                <span class="text-xs font-bold text-[#004098] mt-1 block">💡 힌트: 출발일 MM월DD일 → MMDD (예: 01월01일 → 0101)</span>
+            </p>
+            <div class="space-y-3">
+                <input type="password" id="lock-password-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="비밀번호 4자리 입력" class="w-full text-center tracking-widest text-lg font-bold border-2 border-slate-200 focus:border-[#004098] rounded-2xl px-4 py-3 outline-none transition" aria-label="비밀번호 4자리">
+                <button type="button" onclick="verifyGuidebookPassword()" class="w-full bg-[#004098] hover:bg-[#002d6b] text-white font-bold py-3.5 rounded-2xl shadow-md transition text-sm">
+                    가이드북 입장하기
+                </button>
+            </div>
+            <p id="lock-error-msg" class="text-xs text-rose-600 font-bold mt-3 hidden">비밀번호가 일치하지 않습니다.</p>
+            <div class="mt-6 pt-4 border-t border-slate-100 text-[10px] text-slate-400">
+                [System Powered by TOURMAKER] 지적재산권 보호 구역
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-white/95 backdrop-blur-md shadow-md sticky top-0 z-50 no-print">
+        <nav class="container mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2 md:gap-3 shrink-0">
+                <img src="assets/images/godal-logo.png" alt="고달초등학교" class="h-8 md:h-9 w-auto rounded-full bg-white border border-slate-200">
+                <img src="assets/images/qb-logo.png" alt="큐비글로벌" class="h-6 md:h-7 w-auto hidden sm:block">
+                <img src="assets/images/tourmaker-logo.png" alt="Tourmaker" class="h-6 md:h-8 w-auto">
+                <span id="d-day-badge" class="bg-tm text-white text-[10px] px-2.5 py-1 rounded-full font-bold shadow-sm animate-pulse">상태 계산중</span>
+            </div>
+            <div class="flex-1 overflow-x-auto no-scrollbar ml-4 md:ml-8">
+                <div class="flex items-center space-x-1 md:space-x-3 whitespace-nowrap pr-4 text-sm">
+                    <a href="#home" class="px-3 py-2 font-bold text-slate-600 hover:text-tm rounded-lg">홈</a>
+                    <a href="#highlights" class="px-3 py-2 font-bold text-tm rounded-lg">핵심포인트</a>
+                    <a href="#flight" class="px-3 py-2 font-medium text-slate-600 hover:text-tm rounded-lg">항공</a>
+                    <a href="#seat-checkin" class="px-3 py-2 font-bold text-sky-700 hover:bg-sky-50 rounded-lg">좌석·체크인</a>
+                    <a href="#map-section" class="px-3 py-2 font-medium text-slate-600 hover:text-tm rounded-lg">동선</a>
+                    <a href="#schedule" class="px-3 py-2 font-bold text-tm rounded-lg">상세일정</a>
+                    <a href="#entry" class="px-3 py-2 font-medium text-slate-600 hover:text-tm rounded-lg">입국신고</a>
+                    <a href="#hotel" class="px-3 py-2 font-medium text-slate-600 hover:text-tm rounded-lg">호텔</a>
+                    <a href="#check" class="px-3 py-2 font-medium text-slate-600 hover:text-tm rounded-lg">준비물</a>
+                    <a href="#smart-info" class="px-3 py-2 font-medium text-slate-600 hover:text-tm rounded-lg">여행비서</a>
+                    <a href="#contact" class="px-3 py-2 font-bold text-red-600 rounded-lg">연락망</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+                <button onclick="shareLink()" class="p-2 text-slate-500 hover:text-tm" title="공유"><i class="fa-solid fa-share-nodes text-xl"></i></button>
+            </div>
+        </nav>
+        <div id="event-day-bar" class="hidden no-print bg-tm text-white">
+            <div class="container mx-auto px-4 py-2 flex items-center justify-center gap-2">
+                <button type="button" onclick="goToTodaySchedule()" class="inline-flex items-center gap-2 bg-white text-tm font-extrabold text-sm px-4 py-2 rounded-full shadow-sm">오늘의 일정</button>
+                <button type="button" onclick="goToTodayRoute()" class="inline-flex items-center gap-2 bg-white/15 border border-white/40 text-white font-extrabold text-sm px-4 py-2 rounded-full">당일 동선</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+                <div id="print-area">
+            <div class="print-page">
+            <div class="print-header-top">
+                <img src="assets/images/tourmaker-logo.png" alt="Tourmaker">
+                <div class="print-doc-no">문서번호: TM-270807-HANOI · 1/2</div>
+            </div>
+            <div class="print-title">고달초 하노이·하롱베이 5박 6일 일정표</div>
+            <p class="print-subtitle">※ 본 일정표는 안내 초안이며, 항공·현지 기상 및 교통 상황에 따라 유연하게 진행됩니다.</p>
+
+            <div class="print-overview">
+                <div><span class="label">일정</span> 2027.08.07(토) ~ 08.12(목) · 5박 6일</div>
+                <div><span class="label">항공</span> 대한항공 KE447 / KE442</div>
+                <div><span class="label">호텔</span> 아라벨 스위트(Aravelle Suites) 또는 동급</div>
+                <div><span class="label">진행</span> 큐비글로벌 × 투어메이커</div>
+            </div>
+
+            <table class="tm-table">
+                <thead><tr><th class="tm-col-date">일자/지역</th><th class="tm-col-desc">상세 일정 및 관광지</th><th class="tm-col-meal">식사/숙박</th></tr></thead>
+                <tbody>
+                    <tr class="tm-day-divider">
+                        <td class="tm-col-date">1일차<br><span class="text-[9px] text-slate-500 font-normal">8/7(토)</span><br><br>인천<br>하노이</td>
+                        <td class="tm-col-desc">
+                            <div class="tm-time-flow"><span class="tm-time-tag">저녁</span> 인천 출발 → 하노이 도착 · 호텔</div>
+                            <ul class="tm-desc-list">
+                                <li><strong>[18:55]</strong> 대한항공(KE447) 인천 T2 출발</li>
+                                <li><strong>[21:35]</strong> 하노이 노이바이 도착 · <strong>현지 가이드 미팅</strong> (공항 미팅 제한 구간 외)</li>
+                                <li>호텔 이동 · 투숙 및 휴식</li>
+                            </ul>
+                            <hr class="tm-hotel-divider"><div class="tm-hotel-info">🏨 아라벨 스위트(Aravelle Suites) 또는 동급</div>
+                        </td>
+                        <td class="tm-col-meal">
+                            <div class="tm-meal-wrapper">
+                                <div class="tm-meal-simple"><strong>조</strong> <span>—</span></div>
+                                <div class="tm-meal-simple"><strong>중</strong> <span>—</span></div>
+                                <div class="tm-meal-simple"><strong>석</strong> <span>기내식</span></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="tm-day-divider">
+                        <td class="tm-col-date">2일차<br><span class="text-[9px] text-slate-500 font-normal">8/8(일)</span><br><br>하노이</td>
+                        <td class="tm-col-desc">
+                            <div class="tm-time-flow"><span class="tm-time-tag">전일</span> 바딘 · 오페라 · 기찻길 · 36거리 · 호안끼엠</div>
+                            <ul class="tm-desc-list">
+                                <li>호텔 조식 후 가이드 미팅 · 베트남 문화 이해하기</li>
+                                <li><strong>호치민 생가 · 바딘광장</strong></li>
+                                <li><strong>오페라하우스 &amp; 장띠엔 아이스크림</strong></li>
+                                <li>중식 분짜 · <strong>하노이 기찻길</strong>(음료) · <strong>36거리 · 호안끼엠 스트릿카</strong></li>
+                                <li>석식 · 호텔 투숙</li>
+                            </ul>
+                            <hr class="tm-hotel-divider"><div class="tm-hotel-info">🏨 아라벨 스위트 또는 동급</div>
+                        </td>
+                        <td class="tm-col-meal">
+                            <div class="tm-meal-wrapper">
+                                <div class="tm-meal-simple"><strong>조</strong> <span>호텔식</span></div>
+                                <div class="tm-meal-simple"><strong>중</strong> <span>분짜</span></div>
+                                <div class="tm-meal-simple"><strong>석</strong> <span>한식</span></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="tm-day-divider">
+                        <td class="tm-col-date">3일차<br><span class="text-[9px] text-slate-500 font-normal">8/9(월)</span><br><br>하노이<br>ANS</td>
+                        <td class="tm-col-desc">
+                            <div class="tm-time-flow"><span class="tm-time-tag">전일</span> Alfred Nobel School (ANS) 프로그램</div>
+                            <ul class="tm-desc-list">
+                                <li>호텔 조식 후 가이드 미팅 · <strong>08:00 학교 등교</strong></li>
+                                <li><strong>ANS 전일 학교 프로그램</strong></li>
+                                <li>석식 · 호텔 투숙</li>
+                            </ul>
+                            <hr class="tm-hotel-divider"><div class="tm-hotel-info">🏨 아라벨 스위트 또는 동급</div>
+                        </td>
+                        <td class="tm-col-meal">
+                            <div class="tm-meal-wrapper">
+                                <div class="tm-meal-simple"><strong>조</strong> <span>호텔식</span></div>
+                                <div class="tm-meal-simple"><strong>중</strong> <span>월남쌈·볶음밥</span></div>
+                                <div class="tm-meal-simple"><strong>석</strong> <span>한식</span></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="tm-day-divider">
+                        <td class="tm-col-date">4일차<br><span class="text-[9px] text-slate-500 font-normal">8/10(화)</span><br><br>하노이<br>ANS</td>
+                        <td class="tm-col-desc">
+                            <div class="tm-time-flow"><span class="tm-time-tag">전일</span> Alfred Nobel School (ANS) 프로그램</div>
+                            <ul class="tm-desc-list">
+                                <li>호텔 조식 후 가이드 미팅 · <strong>08:00 학교 등교</strong></li>
+                                <li><strong>ANS 전일 학교 프로그램</strong></li>
+                                <li>석식 · 호텔 투숙</li>
+                            </ul>
+                            <hr class="tm-hotel-divider"><div class="tm-hotel-info">🏨 아라벨 스위트 또는 동급</div>
+                        </td>
+                        <td class="tm-col-meal">
+                            <div class="tm-meal-wrapper">
+                                <div class="tm-meal-simple"><strong>조</strong> <span>호텔식</span></div>
+                                <div class="tm-meal-simple"><strong>중</strong> <span>하이산러우</span></div>
+                                <div class="tm-meal-simple"><strong>석</strong> <span>한식</span></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="tm-day-divider">
+                        <td class="tm-col-date">5일차<br><span class="text-[9px] text-slate-500 font-normal">8/11(수)</span><br><br>하노이</td>
+                        <td class="tm-col-desc">
+                            <div class="tm-time-flow"><span class="tm-time-tag">전일</span> 밧짱 도자기 · 메가 그랜드 월드</div>
+                            <ul class="tm-desc-list">
+                                <li>호텔 조식 후 가이드 미팅</li>
+                                <li><strong>밧짱 도자기 만들기 체험</strong></li>
+                                <li><strong>메가 그랜드 월드 곤돌라(편도)</strong> · 자유시간</li>
+                                <li>석식 · 호텔 투숙</li>
+                            </ul>
+                            <hr class="tm-hotel-divider"><div class="tm-hotel-info">🏨 아라벨 스위트 또는 동급</div>
+                        </td>
+                        <td class="tm-col-meal">
+                            <div class="tm-meal-wrapper">
+                                <div class="tm-meal-simple"><strong>조</strong> <span>호텔식</span></div>
+                                <div class="tm-meal-simple"><strong>중</strong> <span>분지에우</span></div>
+                                <div class="tm-meal-simple"><strong>석</strong> <span>한식</span></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="tm-day-divider">
+                        <td class="tm-col-date">6일차<br><span class="text-[9px] text-slate-500 font-normal">8/12(목)</span><br><br>하노이<br>인천</td>
+                        <td class="tm-col-desc">
+                            <div class="tm-time-flow"><span class="tm-time-tag">오전</span> 호텔 체크아웃 · 귀국</div>
+                            <ul class="tm-desc-list">
+                                <li>호텔 조식 후 가이드 미팅 · 공항 이동</li>
+                                <li><strong>[12:05]</strong> 대한항공(KE442) 하노이 출발</li>
+                                <li><strong>[18:35]</strong> 인천 도착 · 해산</li>
+                            </ul>
+                        </td>
+                        <td class="tm-col-meal">
+                            <div class="tm-meal-wrapper">
+                                <div class="tm-meal-simple"><strong>조</strong> <span>호텔식</span></div>
+                                <div class="tm-meal-simple"><strong>중</strong> <span>기내식</span></div>
+                                <div class="tm-meal-simple"><strong>석</strong> <span>—</span></div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="print-remarks">※ 항공사 정책·당일 공항·도로 및 현지 사정에 따라 일정이 달라질 수 있습니다.<br>※ 베트남 규정으로 공항 내 미팅이 제한될 수 있으며, 도착 후 지정 장소에서 현지 가이드와 만납니다.<br>※ 쇼핑·선택관광 없음. 숙소는 아라벨 스위트(또는 동급) 기준이며 현지 사정에 따라 동급으로 변경될 수 있습니다.</p>
+            <div class="print-contacts">
+                <span><span class="pc-role">큐비글로벌</span> 02-525-5908</span>
+                <span><span class="pc-role">투어메이커</span> 033-562-2551</span>
+                <span><span class="pc-role">총괄</span> 이재명 010-9443-7881</span>
+                <span><span class="pc-role">현지 가이드</span> 미정</span>
+                <span><span class="pc-role">영사콜센터</span> +82-2-3210-0404</span>
+                <span><span class="pc-role">주베트남대사관</span> +84-24-3831-5110</span>
+            </div>
+            <div class="print-footer-box">
+                <div class="brand-link">[System Powered by TOURMAKER] · 큐비글로벌 × 투어메이커</div>
+                <div class="manager-info"><div class="names">고달초등학교 · 하노이 역사탐방</div></div>
+            </div>
+            </div>
+
+            <div class="print-page print-page-2">
+            <div class="print-header-top">
+                <img src="assets/images/tourmaker-logo.png" alt="Tourmaker">
+                <div class="print-doc-no">문서번호: TM-270807-HANOI · 2/2</div>
+            </div>
+            <div class="print-title">해외여행 준비물 · 스마트 가이드북</div>
+            <p class="print-subtitle">※ 베트남 하노이 일정에 맞춰 현장에서 바로 체크하고, QR로 스마트 가이드북을 열어 주세요.</p>
+            <div class="print-overview">
+                <div><span class="label">일정</span> 2027.08.07~08.12 · 5박 6일</div>
+                <div><span class="label">항공</span> 대한항공 KE447 / KE442 · ICN T2</div>
+                <div><span class="label">호텔</span> 아라벨 스위트 또는 동급</div>
+            </div>
+            <div class="print-pack">
+                <div class="print-checklist">
+                    <h2>□ 베트남 하노이 출발 전 준비물</h2>
+                    <div class="print-checklist-grid">
+                        <div class="print-check-item"><span class="print-check-box"></span>여권 원본 (귀국일 기준 유효기간 6개월 이상)</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>여권 사본 2부 (가방·객실 분리 보관)</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>사전입국신고(PAI) QR 캡처·PDF</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>동(VND) 소액 + 해외겸용 카드</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>학교·단체 준비물 · 명찰</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>편한 걷기 신발 (올드쿼터·도자기촌)</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>8월 우기 대비 가벼운 우산·얇은 겉옷</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>반팔·통풍 옷 + 에어컨·차량용 겉옷</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>자외선 차단제·모자·선글라스</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>상비약·복용약·지사제·방수밴드</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>세면도구 · 개인 위생용품</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>멀티 어댑터 (베트남 220V · A/C형)</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>보조배터리 (투명백·절연 / 기내 휴대)</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>해외 로밍/eSIM · 카카오톡 비상연락</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>여행자보험 증권(모바일) · 여정표</div>
+                        <div class="print-check-item"><span class="print-check-box"></span>인천 T2 · 출발 최소 2시간 30분 전 도착</div>
+                    </div>
+                </div>
+                <div class="print-checklist" style="margin-top:10px">
+                    <h2>□ 좌석 · 체크인 · 보조배터리</h2>
+                    <ul class="print-note-list">
+                        <li><strong>대한항공 온라인 체크인</strong> : 항공권 발권(E-티켓 발행) 완료 후, 출발 48시간 전 ~ 1시간 전. 가는 편 KE447은 8/5(수) 18:55 오픈, 오는 편 KE442는 8/10(화) 12:05 오픈.</li>
+                        <li><strong>인천 T2 체크인</strong> : 제2여객터미널 대한항공 카운터. 하노이 도착 후 지정 장소에서 현지 가이드와 미팅합니다.</li>
+                        <li><strong>보조배터리·전자담배</strong> : 위탁 금지 · 기내 사용·충전 금지 · 선반 보관 금지 · 절연·투명백 개별 보관 · 1인 최대 2개 · 160Wh 초과 불가.</li>
+                    </ul>
+                </div>
+                <div class="print-qr-box">
+                    <img src="assets/images/guidebook-qr.png" alt="스마트 가이드북 QR">
+                    <div class="qr-copy">
+                        <strong>스마트 가이드북 QR</strong>
+                        스마트폰으로 스캔하면 스마트 가이드북을 열 수 있습니다.
+                        <div class="qr-url">https://indadady.github.io/270807_hanoi/</div>
+                    </div>
+                </div>
+            </div>
+            <div class="print-contacts">
+                <span><span class="pc-role">큐비글로벌</span> 02-525-5908</span>
+                <span><span class="pc-role">투어메이커</span> 033-562-2551</span>
+                <span><span class="pc-role">총괄</span> 이재명 010-9443-7881</span>
+                <span><span class="pc-role">주베트남대사관</span> +84-24-3831-5110</span>
+            </div>
+            <div class="print-footer-box">
+                <div class="brand-link">[System Powered by TOURMAKER]</div>
+                <div class="manager-info"><div class="names">큐비글로벌 × 투어메이커 트레블테크</div></div>
+            </div>
+            </div>
+        </div>
+
+
+                <section id="home" class="hero-bg min-h-[88vh] flex items-center justify-center text-center px-4 py-16 relative">
+            <div class="absolute inset-0 bg-gradient-to-b from-slate-900/20 via-transparent to-slate-900/50 pointer-events-none"></div>
+            <div class="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
+                <div class="flex items-center justify-center gap-3 mb-5">
+                    <img src="assets/images/godal-logo.png" alt="고달초등학교" class="h-14 w-14 md:h-16 md:w-16 rounded-full bg-white/95 border-2 border-white shadow-lg object-contain p-1">
+                    <img src="assets/images/qb-logo.png" alt="큐비글로벌" class="h-10 md:h-12 bg-white/95 rounded-xl px-2 py-1 shadow-lg object-contain">
+                </div>
+                <p class="text-xs md:text-sm font-bold tracking-[0.28em] text-blue-100 mb-3">고달초등학교 · 하노이 역사탐방 · 5박 6일</p>
+                <h1 class="text-4xl md:text-7xl font-black tracking-tight drop-shadow-2xl font-[Nanum_Myeongjo] leading-none text-white">하노이·하롱베이</h1>
+                <p class="mt-4 text-sm md:text-base text-blue-50/95 font-medium">큐비글로벌 × 투어메이커 스마트 가이드북 안내 초안</p>
+                <p id="hero-date" class="text-sm md:text-base text-white font-bold bg-tm/80 inline-block px-6 py-2.5 rounded-2xl mt-5 backdrop-blur-sm shadow-xl tracking-wide">
+                    2027.08.07(토) ~ 08.12(목) · 대한항공 KE447 / KE442<br>5박 6일 안내 초안
+                </p>
+            </div>
+        </section>
+
+        <section id="highlights" class="py-16 bg-white -mt-10 rounded-t-3xl relative z-20 shadow-[0_-10px_30px_rgba(0,0,0,0.08)]">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="text-center mb-10">
+                    <span class="text-tm font-black tracking-widest text-xs uppercase">HIGHLIGHTS</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">이번 여정의 핵심</h2>
+                    <p class="text-sm text-slate-500 mt-2">하노이 역사·도심 문화와 ANS 학교 교류, 밧짱·메가 그랜드 월드를 아우릅니다.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-5 mb-8">
+                    <article class="bg-blue-50/70 p-6 rounded-2xl border border-blue-100">
+                        <div class="text-2xl mb-3">✈️</div>
+                        <h3 class="font-bold text-slate-800 mb-2">대한항공 직항</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">KE447 / KE442 인천↔하노이. 아라벨 스위트(또는 동급) 5박 연박 후 6일차 낮 귀국 안내 초안입니다.</p>
+                    </article>
+                    <article class="bg-emerald-50/70 p-6 rounded-2xl border border-emerald-100">
+                        <div class="text-2xl mb-3">🏫</div>
+                        <h3 class="font-bold text-slate-800 mb-2">ANS 학교 교류</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">3·4일차 Alfred Nobel School(ANS) 전일 프로그램으로 현지 학교 일상을 함께합니다.</p>
+                    </article>
+                    <article class="bg-amber-50/70 p-6 rounded-2xl border border-amber-100">
+                        <div class="text-2xl mb-3">🛶</div>
+                        <h3 class="font-bold text-slate-800 mb-2">문화 체험</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">바딘·올드쿼터·기찻길, 밧짱 도자기와 메가 그랜드 월드 곤돌라까지 이어집니다.</p>
+                    </article>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                        <h4 class="font-bold text-tm mb-3 flex items-center gap-2"><i class="fa-solid fa-landmark"></i> 하노이 — 천년 고도의 중심</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed">바딘광장·오페라하우스·기찻길·36거리·호안끼엠을 걸으며 베트남 근현대와 일상 골목을 함께 봅니다.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                        <h4 class="font-bold text-emerald-700 mb-3 flex items-center gap-2"><i class="fa-solid fa-graduation-cap"></i> ANS · 밧짱 · 메가 그랜드</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed">학교 교류 이틀과 도자기 체험, 메가 그랜드 월드 곤돌라·자유시간으로 마무리합니다. 쇼핑·선택관광은 없습니다.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                        <h4 class="font-bold text-amber-700 mb-3 flex items-center gap-2"><i class="fa-solid fa-plane-arrival"></i> 도착 미팅 안내</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed">베트남 규정으로 공항 내 미팅이 제한될 수 있습니다. 입국·수하물 수취 후 지정 장소에서 현지 가이드와 만납니다.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                        <h4 class="font-bold text-rose-700 mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-info"></i> 포함 · 불포함 안내</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed"><strong>포함:</strong> 호텔 숙박, 전용차량, 가이드, 일정표상 식사·관광지 입장.<br><strong>불포함:</strong> 개인경비. 본 내용은 안내 초안이며 현지 사정에 따라 조정될 수 있습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="flight" class="py-16 bg-slate-50 border-t border-slate-200">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="text-center mb-10">
+                    <span class="text-tm font-black tracking-widest text-xs uppercase"><i class="fa-solid fa-ticket"></i> FLIGHT INFO</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">항공 스케줄</h2>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-8 rounded-3xl border shadow-sm">
+                        <div class="flex items-center gap-4 mb-5">
+                            <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-tm text-xl shrink-0"><i class="fa-solid fa-plane-departure"></i></div>
+                            <div><p class="text-xs text-slate-400 font-bold mb-0.5">출국 · 8/7 (토)</p><h3 class="font-bold text-xl text-slate-800">인천 <i class="fa-solid fa-arrow-right mx-1 text-sm text-slate-300"></i> 하노이</h3></div>
+                        </div>
+                        <ul class="text-sm text-slate-600 space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                            <li class="flex justify-between"><span class="font-bold text-slate-700">항공편</span> <span class="font-bold text-tm">대한항공 KE447</span></li>
+                            <li class="flex justify-between"><span class="font-bold text-slate-700">인천 출발</span> <span>18:55 (ICN T2)</span></li>
+                            <li class="flex justify-between"><span class="font-bold text-slate-700">하노이 도착</span> <span>21:35 (HAN)</span></li>
+                            <li class="flex justify-between pt-2 border-t border-slate-200"><span class="font-bold text-slate-700">비행시간</span> <span>약 4시간 40분</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-8 rounded-3xl border shadow-sm">
+                        <div class="flex items-center gap-4 mb-5">
+                            <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-tm text-xl shrink-0"><i class="fa-solid fa-plane-arrival"></i></div>
+                            <div><p class="text-xs text-slate-400 font-bold mb-0.5">귀국 · 8/12 (목)</p><h3 class="font-bold text-xl text-slate-800">하노이 <i class="fa-solid fa-arrow-right mx-1 text-sm text-slate-300"></i> 인천</h3></div>
+                        </div>
+                        <ul class="text-sm text-slate-600 space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                            <li class="flex justify-between"><span class="font-bold text-slate-700">항공편</span> <span class="font-bold text-tm">대한항공 KE442</span></li>
+                            <li class="flex justify-between"><span class="font-bold text-slate-700">하노이 출발</span> <span>12:05 (HAN)</span></li>
+                            <li class="flex justify-between"><span class="font-bold text-slate-700">인천 도착</span> <span>18:35 (ICN T2)</span></li>
+                            <li class="flex justify-between pt-2 border-t border-slate-200"><span class="font-bold text-slate-700">비행시간</span> <span>약 4시간 30분</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-6 bg-white rounded-2xl border border-slate-200 p-5 text-sm text-slate-600 leading-relaxed">
+                    이번 일정은 인천↔하노이 직항 <strong>KE447 / KE442</strong>를 이용합니다. 인천은 <strong>제2여객터미널(T2)</strong>입니다. 온라인 체크인은 발권(E-티켓) 완료 후 출발 48시간 전부터 가능하며, 기종·스케줄은 항공사 사정으로 변경될 수 있습니다.
+                </div>
+            </div>
+        </section>
+
+        <section id="seat-checkin" class="py-16 bg-sky-50/70 border-t border-sky-100">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="text-center mb-8">
+                    <span class="bg-sky-600 text-white text-xs px-3 py-1 rounded-full font-bold">대한항공 (KE)</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-slate-800 mt-3">사전좌석배정 · 온라인 체크인</h2>
+                    <p class="text-slate-600 mt-2 text-sm"><strong>온라인 체크인</strong>(출발 48시간 ~ 1시간 전)과 <strong>인천 T2</strong> 카운터 수속, 하노이 도착 후 <strong>현지 가이드 미팅</strong> 순서입니다.</p>
+                </div>
+                <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 md:p-8 space-y-5">
+                    <ol class="space-y-4 text-sm text-slate-700 leading-relaxed">
+                        <li class="flex gap-4">
+                            <span class="bg-sky-100 text-sky-800 w-7 h-7 rounded-full flex items-center justify-center font-bold shrink-0">1</span>
+                            <div>
+                                <p class="font-bold text-slate-800">항공권 발권(E-티켓 발행) 완료 후</p>
+                                <p class="mt-1">대한항공 홈페이지·앱에서 예약 조회 후 사전좌석·온라인 체크인을 진행할 수 있습니다. 운임·단체 규정에 따라 일부 좌석은 유료일 수 있으며, 미진행 시 공항 카운터에서 일행 여권을 함께 제시하면 인접 좌석 배정에 도움이 됩니다.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4">
+                            <span class="bg-sky-100 text-sky-800 w-7 h-7 rounded-full flex items-center justify-center font-bold shrink-0">2</span>
+                            <div>
+                                <p class="font-bold text-slate-800">가는 편 KE447 · 인천 → 하노이
+                                    <span class="inline-block mt-1 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">48시간 전 오픈</span>
+                                </p>
+                                <p class="mt-1"><strong class="text-tm">8/5(수) 18:55 오픈</strong> ~ 8/7(토) 17:55 마감(인천). 국제선 카운터는 통상 출발 3시간 전 오픈·50분 전 마감 기준입니다.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4">
+                            <span class="bg-sky-100 text-sky-800 w-7 h-7 rounded-full flex items-center justify-center font-bold shrink-0">3</span>
+                            <div>
+                                <p class="font-bold text-slate-800">오는 편 KE442 · 하노이 → 인천
+                                    <span class="inline-block mt-1 text-xs text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">하노이 출발편도 가능</span>
+                                </p>
+                                <p class="mt-1"><strong class="text-tm">8/10(화) 12:05 오픈</strong> ~ 8/12(목) 11:05 마감(하노이). 모바일 탑승권을 미리 준비해 두시면 편합니다.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4">
+                            <span class="bg-sky-100 text-sky-800 w-7 h-7 rounded-full flex items-center justify-center font-bold shrink-0">4</span>
+                            <div>
+                                <p class="font-bold text-slate-800">하노이 도착 · 현지 가이드 미팅</p>
+                                <p class="mt-1">베트남 규정으로 <strong>공항 내 미팅이 제한</strong>될 수 있습니다. 입국심사·수하물 수취 후 <strong>지정 장소에서 현지 가이드</strong>와 만나 호텔로 이동합니다. 현지 가이드 정보는 추후 안내됩니다.</p>
+                            </div>
+                        </li>
+                    </ol>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+                        <p class="font-bold text-slate-800 text-sm mb-2"><i class="fa-solid fa-battery-full text-tm mr-1"></i> 보조배터리 · 전자담배 기내반입</p>
+                        <ul class="text-sm text-slate-600 space-y-1.5 leading-relaxed">
+                            <li>• 기내 사용 및 충전 금지 · <strong>위탁 수하물 절대 금지</strong></li>
+                            <li>• 기내 선반(Overhead Bin) 보관 불가 · 직접 휴대 또는 앞좌석 주머니</li>
+                            <li>• 단락 방지: 절연테이프 · 투명 비닐백 개별 보관 · 전자담배 전원 OFF</li>
+                            <li>• 1인 최대 2개 · 160Wh 초과 운송 불가 · 100~160Wh는 카운터 승인 · 파손·리콜 대상 반입 금지</li>
+                        </ul>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">※ 항공사 정책 및 당일 공항 사정에 따라 달라질 수 있습니다. 대한항공 앱·홈페이지의 최신 안내를 함께 확인해 주세요.</p>
+                    <a href="https://www.koreanair.com/kr/ko" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-tm font-bold text-sm hover:underline">
+                        <i class="fa-solid fa-plane-circle-check"></i> 대한항공에서 자세히 보기
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="entry" class="py-16 bg-white border-t border-slate-200">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="text-center mb-8">
+                    <span class="text-emerald-700 font-black tracking-widest text-xs uppercase">VIETNAM ENTRY</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">베트남 사전입국신고 (PAI)</h2>
+                    <p class="text-sm text-slate-500 mt-2">하노이 입국 시 외국인 전원 필수입니다. 공식 사이트에서 무료로 작성하고, 발급된 QR코드를 입국심사 때 여권과 함께 제시합니다.</p>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-100 rounded-3xl p-6 md:p-8 space-y-4 text-sm text-slate-700 leading-relaxed">
+                    <ul class="space-y-2">
+                        <li>• <strong>작성 사이트:</strong> <a href="https://prearrival.immigration.gov.vn" target="_blank" rel="noopener" class="text-tm font-bold underline">prearrival.immigration.gov.vn</a></li>
+                        <li>• <strong>작성 가능 시점:</strong> 하노이 도착(8/7 21:35, 베트남 시간) 72시간 전부터입니다. 한국 시간으로는 <strong>8월 4일(수) 밤 10시 35분경 이후</strong>부터 출국 전까지 미리 작성하세요.</li>
+                        <li>• 비자 종류는 <strong>단방향면제(Unilateral exemption)</strong>, 비자번호는 <strong>빈칸</strong>. 전자비자·양자면제는 고르지 마세요.</li>
+                        <li>• 제출 후 QR코드를 캡처·PDF 저장해 두세요. 하노이 공항 와이파이에 의존하지 마세요.</li>
+                    </ul>
+                    <div class="bg-white rounded-2xl border border-emerald-100 p-5">
+                        <p class="text-xs font-bold text-emerald-700 mb-2">입력 참고 메모</p>
+                        <ul class="text-xs text-slate-600 space-y-1">
+                            <li>입국편: <strong>KE447</strong> · 입국일 <strong>2027-08-07</strong> · Noi Bai International Airport (HAN)</li>
+                            <li>출국편: <strong>KE442</strong> · 출국일 <strong>2027-08-12</strong></li>
+                            <li>호텔: <strong>Aravelle Suites</strong> · 18 Phạm Hùng, Mỹ Đình, Hanoi</li>
+                        </ul>
+                        <button type="button" onclick="copyPaiMemo()" class="mt-4 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl">메모 복사하기</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="map-section" class="py-16 bg-white border-t border-slate-200">
+            <div class="container mx-auto px-4 max-w-6xl">
+                <div class="text-center mb-8">
+                    <span class="text-tm font-black tracking-widest text-xs uppercase">ROUTE MAP</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">여정 동선 지도</h2>
+                    <p class="text-sm text-slate-500 mt-2">전체 여정은 국제선 중심, 일자별은 현지 도로 동선을 확대해 보여 줍니다.</p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2 mb-4">
+                    <button type="button" id="btn-map-all" onclick="changeMapAndTab('all')" class="map-tab-btn px-4 py-2 rounded-full border text-sm font-bold bg-tm text-white border-tm shadow-sm">전체 여정</button>
+                    <button type="button" id="btn-map-day1" onclick="changeMapAndTab('day1')" class="map-tab-btn px-4 py-2 rounded-full border text-sm font-bold bg-white text-slate-600 border-slate-300">1일차</button>
+                    <button type="button" id="btn-map-day2" onclick="changeMapAndTab('day2')" class="map-tab-btn px-4 py-2 rounded-full border text-sm font-bold bg-white text-slate-600 border-slate-300">2일차</button>
+                    <button type="button" id="btn-map-day3" onclick="changeMapAndTab('day3')" class="map-tab-btn px-4 py-2 rounded-full border text-sm font-bold bg-white text-slate-600 border-slate-300">3일차</button>
+                    <button type="button" id="btn-map-day4" onclick="changeMapAndTab('day4')" class="map-tab-btn px-4 py-2 rounded-full border text-sm font-bold bg-white text-slate-600 border-slate-300">4일차</button>
+                    <button type="button" id="btn-map-day5" onclick="changeMapAndTab('day5')" class="map-tab-btn px-4 py-2 rounded-full border text-sm font-bold bg-white text-slate-600 border-slate-300">5일차</button>
+                    <button type="button" id="btn-map-day6" onclick="changeMapAndTab('day6')" class="map-tab-btn px-4 py-2 rounded-full border text-sm font-bold bg-white text-slate-600 border-slate-300">6일차</button>
+                </div>
+                <div id="map-wrap" class="relative">
+                    <div id="map"></div>
+                    <div id="map-distance" class="hidden">
+                        <p id="map-distance-leg" class="text-[11px] font-extrabold text-slate-800 leading-snug"></p>
+                        <p id="map-distance-time" class="text-xs font-bold text-tm mt-1"></p>
+                        <p id="map-distance-km" class="text-[11px] font-bold text-slate-500 mt-0.5"></p>
+                    </div>
+                    <div class="map-zoom-btns">
+                        <button type="button" onclick="mapZoom(1)" aria-label="확대">+</button>
+                        <button type="button" onclick="mapZoom(-1)" aria-label="축소">−</button>
+                    </div>
+                </div>
+                <p id="map-hint" class="text-center text-xs text-tm font-bold mt-4">전체 여정 — 인천 ↔ 하노이 직항(점선) + 하노이·ANS·밧짱·메가그랜드 전용차량 실제 도로 동선</p>
+            </div>
+        </section>
+
+        <section id="schedule" class="py-16 bg-slate-50 border-t border-slate-200">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-tm font-black tracking-widest text-xs uppercase">ITINERARY</span>
+                        <h2 class="text-3xl font-bold text-slate-800 mt-2">상세 일정표</h2>
+                        <p class="text-sm text-slate-500 mt-1">일자별 타임라인 · 안내 초안</p>
+                    </div>
+                    <div class="text-right">
+                        <button type="button" onclick="handlePrint()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-tm hover:bg-tm-dark text-white text-sm font-bold rounded-xl shadow-sm transition-colors" title="일정표 인쇄하기">
+                            <i class="fa-solid fa-print"></i> 일정표 인쇄하기
+                        </button>
+                        <p class="md:hidden text-xs text-slate-500 leading-relaxed mt-2 text-left md:text-right">
+                            모바일(카카오톡 등)에서는<br>
+                            인쇄가 어려울 수 있어요.<br>
+                            다른 브라우저나 PC에서 열어 주세요.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex overflow-x-auto no-scrollbar gap-1 border-b border-slate-200 mb-6">
+                    <button type="button" onclick="changeMapAndTab('day1')" class="sched-tab shrink-0 px-4 py-3 text-sm font-bold text-tm border-b-2 border-tm">1일차 8/7</button>
+                    <button type="button" onclick="changeMapAndTab('day2')" class="sched-tab shrink-0 px-4 py-3 text-sm font-bold text-slate-500">2일차 8/8</button>
+                    <button type="button" onclick="changeMapAndTab('day3')" class="sched-tab shrink-0 px-4 py-3 text-sm font-bold text-slate-500">3일차 8/9</button>
+                    <button type="button" onclick="changeMapAndTab('day4')" class="sched-tab shrink-0 px-4 py-3 text-sm font-bold text-slate-500">4일차 8/10</button>
+                    <button type="button" onclick="changeMapAndTab('day5')" class="sched-tab shrink-0 px-4 py-3 text-sm font-bold text-slate-500">5일차 8/11</button>
+                    <button type="button" onclick="changeMapAndTab('day6')" class="sched-tab shrink-0 px-4 py-3 text-sm font-bold text-slate-500">6일차 8/12</button>
+                </div>
+
+                <div id="day1" class="schedule-content space-y-6">
+                    <div class="bg-white rounded-3xl border p-6 md:p-8 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                            <div>
+                                <p class="text-xs font-bold text-sky-700">DAY 1 · 2027.08.07(토)</p>
+                                <h3 class="font-bold text-xl text-slate-800">인천 → 하노이 · 호텔 투숙</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-2 text-xs">
+                                <span class="bg-slate-100 px-2 py-1 rounded">조 —</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">중 —</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">석 기내식</span>
+                            </div>
+                        </div>
+                        <div class="space-y-6 pl-2">
+                            <div class="relative pl-8 border-l-2 border-sky-100">
+                                <div class="timeline-dot bg-slate-700 ring-slate-200" style="--tw-bg-color:#334155;--tw-ring-color:#e2e8f0"></div>
+                                <h4 class="font-bold text-lg text-slate-800">18:55 인천 T2 출발 (대한항공 KE447)</h4>
+                                <p class="text-sm text-slate-500 mt-1">인천 → 하노이 직항 · 제2여객터미널</p>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-sky-100">
+                                <div class="timeline-dot bg-sky-500 ring-sky-100" style="--tw-bg-color:#0ea5e9;--tw-ring-color:#e0f2fe"></div>
+                                <h4 class="font-bold text-lg text-slate-800">21:35 하노이 도착 · 현지 가이드 미팅</h4>
+                                <p class="text-sm text-slate-600 mt-1">노이바이공항 입국 후 지정 장소에서 현지 가이드와 만납니다. 공항 내 미팅이 제한될 수 있습니다.</p>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-sky-100">
+                                <div class="timeline-dot bg-tm ring-blue-100" style="--tw-bg-color:#004098;--tw-ring-color:#dbeafe"></div>
+                                <div class="schedule-media">
+                                    <div class="schedule-desc">
+                                        <h4 class="font-bold text-lg text-slate-800">호텔 투숙 · 휴식</h4>
+                                        <p class="text-sm text-slate-600 mt-2">아라벨 스위트(Aravelle Suites) 또는 동급 · 미딩 지역</p>
+                                    </div>
+                                    <img src="assets/images/hotel.jpg" alt="아라벨 스위트 호텔" class="schedule-thumb">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="day2" class="schedule-content space-y-6 hidden">
+                    <div class="bg-white rounded-3xl border p-6 md:p-8 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                            <div>
+                                <p class="text-xs font-bold text-emerald-700">DAY 2 · 2027.08.08(일)</p>
+                                <h3 class="font-bold text-xl text-slate-800">바딘 · 오페라 · 기찻길 · 올드쿼터</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-2 text-xs">
+                                <span class="bg-slate-100 px-2 py-1 rounded">조 호텔</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">중 분짜</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">석 한식</span>
+                            </div>
+                        </div>
+                        <div class="space-y-6 pl-2">
+                            <div class="relative pl-8 border-l-2 border-emerald-100">
+                                <div class="timeline-dot bg-emerald-500 ring-emerald-100" style="--tw-bg-color:#10b981;--tw-ring-color:#d1fae5"></div>
+                                <div class="schedule-media">
+                                    <div class="schedule-desc">
+                                        <h4 class="font-bold text-lg text-slate-800">호치민 생가 · 바딘광장</h4>
+                                        <p class="text-sm text-slate-600 mt-1">베트남 독립이 선언된 바딘광장과 호치민 관련 유적지를 둘러봅니다.</p>
+                                    </div>
+                                    <img src="assets/images/day2-badinh.jpg" alt="바딘광장" class="schedule-thumb" onerror="this.src='assets/images/day2-mausoleum.jpg'">
+                                </div>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-emerald-100">
+                                <div class="timeline-dot bg-emerald-500 ring-emerald-100" style="--tw-bg-color:#10b981;--tw-ring-color:#d1fae5"></div>
+                                <div class="schedule-media">
+                                    <div class="schedule-desc">
+                                        <h4 class="font-bold text-lg text-slate-800">오페라하우스 · 장띠엔 아이스크림</h4>
+                                        <p class="text-sm text-slate-600 mt-1">하노이 대표 건축물 앞에서 기념사진을 남기고, 장띠엔 아이스크림을 즐깁니다.</p>
+                                    </div>
+                                    <img src="assets/images/day2-opera.jpg" alt="하노이 오페라하우스" class="schedule-thumb">
+                                </div>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-emerald-100">
+                                <div class="timeline-dot bg-amber-500 ring-amber-100" style="--tw-bg-color:#f59e0b;--tw-ring-color:#fef3c7"></div>
+                                <h4 class="font-bold text-lg text-slate-800">중식 · 분짜</h4>
+                                <p class="text-sm text-slate-600 mt-1">하노이 대표 메뉴 분짜로 점심을 즐깁니다.</p>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-emerald-100">
+                                <div class="timeline-dot bg-emerald-500 ring-emerald-100" style="--tw-bg-color:#10b981;--tw-ring-color:#d1fae5"></div>
+                                <div class="schedule-media">
+                                    <div class="schedule-desc">
+                                        <h4 class="font-bold text-lg text-slate-800">하노이 기찻길 (음료)</h4>
+                                        <p class="text-sm text-slate-600 mt-1">좁은 골목 사이로 기차가 지나가는 하노이의 명소에서 잠시 쉬어 갑니다.</p>
+                                    </div>
+                                    <img src="assets/images/day2-trainstreet.jpg" alt="하노이 기찻길" class="schedule-thumb">
+                                </div>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-emerald-100">
+                                <div class="timeline-dot bg-emerald-500 ring-emerald-100" style="--tw-bg-color:#10b981;--tw-ring-color:#d1fae5"></div>
+                                <div class="schedule-media">
+                                    <div class="schedule-desc">
+                                        <h4 class="font-bold text-lg text-slate-800">36거리 · 호안끼엠 스트릿카</h4>
+                                        <p class="text-sm text-slate-600 mt-1">올드쿼터 골목과 호안끼엠 호수 주변을 스트릿카로 둘러봅니다.</p>
+                                    </div>
+                                    <img src="assets/images/day2-hoankiem.jpg" alt="호안끼엠 호수" class="schedule-thumb">
+                                </div>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-emerald-100">
+                                <div class="timeline-dot bg-tm ring-blue-100" style="--tw-bg-color:#004098;--tw-ring-color:#dbeafe"></div>
+                                <h4 class="font-bold text-lg text-slate-800">석식 · 호텔 투숙</h4>
+                                <p class="text-sm text-slate-600 mt-1">한식 석식 후 호텔에서 휴식합니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="day3" class="schedule-content space-y-6 hidden">
+                    <div class="bg-white rounded-3xl border p-6 md:p-8 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                            <div>
+                                <p class="text-xs font-bold text-violet-700">DAY 3 · 2027.08.09(월)</p>
+                                <h3 class="font-bold text-xl text-slate-800">Alfred Nobel School (ANS) 전일</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-2 text-xs">
+                                <span class="bg-slate-100 px-2 py-1 rounded">조 호텔</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">중 월남쌈·볶음밥</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">석 한식</span>
+                            </div>
+                        </div>
+                        <div class="space-y-6 pl-2">
+                            <div class="relative pl-8 border-l-2 border-violet-100">
+                                <div class="timeline-dot bg-violet-500 ring-violet-100" style="--tw-bg-color:#8b5cf6;--tw-ring-color:#ede9fe"></div>
+                                <h4 class="font-bold text-lg text-slate-800">08:00 학교 등교 · ANS</h4>
+                                <p class="text-sm text-slate-600 mt-1">호텔 조식 후 가이드와 함께 Alfred Nobel School로 이동합니다. 전일 학교 프로그램에 참여합니다.</p>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-violet-100">
+                                <div class="timeline-dot bg-tm ring-blue-100" style="--tw-bg-color:#004098;--tw-ring-color:#dbeafe"></div>
+                                <h4 class="font-bold text-lg text-slate-800">석식 · 호텔 투숙</h4>
+                                <p class="text-sm text-slate-600 mt-1">프로그램 종료 후 석식·호텔 휴식. 상세 시간표는 현지·학교 안내에 따릅니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="day4" class="schedule-content space-y-6 hidden">
+                    <div class="bg-white rounded-3xl border p-6 md:p-8 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                            <div>
+                                <p class="text-xs font-bold text-violet-700">DAY 4 · 2027.08.10(화)</p>
+                                <h3 class="font-bold text-xl text-slate-800">Alfred Nobel School (ANS) 전일</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-2 text-xs">
+                                <span class="bg-slate-100 px-2 py-1 rounded">조 호텔</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">중 하이산러우</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">석 한식</span>
+                            </div>
+                        </div>
+                        <div class="space-y-6 pl-2">
+                            <div class="relative pl-8 border-l-2 border-violet-100">
+                                <div class="timeline-dot bg-violet-500 ring-violet-100" style="--tw-bg-color:#8b5cf6;--tw-ring-color:#ede9fe"></div>
+                                <h4 class="font-bold text-lg text-slate-800">08:00 학교 등교 · ANS</h4>
+                                <p class="text-sm text-slate-600 mt-1">이틀째 ANS 전일 프로그램. 현지 학생·교사와 교류하는 시간을 이어갑니다.</p>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-violet-100">
+                                <div class="timeline-dot bg-tm ring-blue-100" style="--tw-bg-color:#004098;--tw-ring-color:#dbeafe"></div>
+                                <h4 class="font-bold text-lg text-slate-800">석식 · 호텔 투숙</h4>
+                                <p class="text-sm text-slate-600 mt-1">프로그램 종료 후 석식·호텔 휴식.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="day5" class="schedule-content space-y-6 hidden">
+                    <div class="bg-white rounded-3xl border p-6 md:p-8 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                            <div>
+                                <p class="text-xs font-bold text-amber-700">DAY 5 · 2027.08.11(수)</p>
+                                <h3 class="font-bold text-xl text-slate-800">밧짱 도자기 · 메가 그랜드 월드</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-2 text-xs">
+                                <span class="bg-slate-100 px-2 py-1 rounded">조 호텔</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">중 분지에우</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">석 한식</span>
+                            </div>
+                        </div>
+                        <div class="space-y-6 pl-2">
+                            <div class="relative pl-8 border-l-2 border-amber-100">
+                                <div class="timeline-dot bg-amber-500 ring-amber-100" style="--tw-bg-color:#f59e0b;--tw-ring-color:#fef3c7"></div>
+                                <div class="schedule-media">
+                                    <div class="schedule-desc">
+                                        <h4 class="font-bold text-lg text-slate-800">밧짱 도자기 만들기 체험</h4>
+                                        <p class="text-sm text-slate-600 mt-1">하노이 근교 전통 도자기 마을에서 직접 만들어 보는 체험을 진행합니다.</p>
+                                    </div>
+                                    <img src="assets/images/day5-batrang.jpg" alt="밧짱 도자기" class="schedule-thumb">
+                                </div>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-amber-100">
+                                <div class="timeline-dot bg-rose-500 ring-rose-100" style="--tw-bg-color:#f43f5e;--tw-ring-color:#ffe4e6"></div>
+                                <div class="schedule-media">
+                                    <div class="schedule-desc">
+                                        <h4 class="font-bold text-lg text-slate-800">메가 그랜드 월드 곤돌라(편도) · 자유시간</h4>
+                                        <p class="text-sm text-slate-600 mt-1">메가 그랜드 월드에서 곤돌라(편도)를 이용한 뒤 자유시간을 가집니다.</p>
+                                    </div>
+                                    <img src="assets/images/day5-halong.jpg" alt="메가 그랜드 월드" class="schedule-thumb">
+                                </div>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-amber-100">
+                                <div class="timeline-dot bg-tm ring-blue-100" style="--tw-bg-color:#004098;--tw-ring-color:#dbeafe"></div>
+                                <h4 class="font-bold text-lg text-slate-800">석식 · 호텔 투숙</h4>
+                                <p class="text-sm text-slate-600 mt-1">한식 석식 후 호텔에서 휴식합니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="day6" class="schedule-content space-y-6 hidden">
+                    <div class="bg-white rounded-3xl border p-6 md:p-8 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                            <div>
+                                <p class="text-xs font-bold text-sky-700">DAY 6 · 2027.08.12(목)</p>
+                                <h3 class="font-bold text-xl text-slate-800">하노이 → 인천 귀국</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-2 text-xs">
+                                <span class="bg-slate-100 px-2 py-1 rounded">조 호텔</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">중 기내식</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded">석 —</span>
+                            </div>
+                        </div>
+                        <div class="space-y-6 pl-2">
+                            <div class="relative pl-8 border-l-2 border-sky-100">
+                                <div class="timeline-dot bg-slate-700 ring-slate-200" style="--tw-bg-color:#334155;--tw-ring-color:#e2e8f0"></div>
+                                <h4 class="font-bold text-lg text-slate-800">호텔 조식 · 체크아웃 · 공항 이동</h4>
+                                <p class="text-sm text-slate-600 mt-1">가이드 미팅 후 노이바이공항으로 이동합니다.</p>
+                            </div>
+                            <div class="relative pl-8 border-l-2 border-sky-100">
+                                <div class="timeline-dot bg-sky-500 ring-sky-100" style="--tw-bg-color:#0ea5e9;--tw-ring-color:#e0f2fe"></div>
+                                <h4 class="font-bold text-lg text-slate-800">12:05 하노이 출발 (KE442)</h4>
+                                <p class="text-sm text-slate-600 mt-1">18:35 인천 T2 도착 · 해산</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="hotel" class="py-16 bg-white border-t border-slate-200">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="text-center mb-10">
+                    <span class="text-tm font-black tracking-widest text-xs uppercase">Accommodation</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-slate-800 mt-2">숙박 안내 (1~5박)</h2>
+                    <p class="text-slate-500 text-sm mt-2">일정표 기준 · 하노이 미딩 · 박수별 표기</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="relative overflow-hidden rounded-2xl border border-slate-200">
+                        <img src="assets/images/hotel.jpg" alt="아라벨 스위트 전경" class="w-full h-56 sm:h-72 object-cover">
+                        <span class="absolute left-3 bottom-3 bg-slate-900/70 text-white text-xs font-bold px-2.5 py-1 rounded-full">전경</span>
+                    </div>
+                    <div class="relative overflow-hidden rounded-2xl border border-slate-200">
+                        <img src="assets/images/hotel-room.jpg" alt="아라벨 스위트 객실" class="w-full h-56 sm:h-72 object-cover">
+                        <span class="absolute left-3 bottom-3 bg-slate-900/70 text-white text-xs font-bold px-2.5 py-1 rounded-full">객실</span>
+                    </div>
+                </div>
+                <div class="bg-slate-50 rounded-3xl border border-slate-200 p-6 md:p-8">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">아라벨 스위트 (Aravelle Suites) 또는 동급</h3>
+                    <p class="text-sm text-slate-600 mb-4">18 Phạm Hùng, Mỹ Đình, Nam Từ Liêm, Hanoi</p>
+                    <ul class="text-sm text-slate-700 space-y-2 mb-5">
+                        <li><span class="font-bold text-tm">1~5박</span> 8/7(토)~8/11(수) · 동일 숙소 연박 (일정표 기준)</li>
+                        <li><i class="fa-solid fa-hotel text-tm w-4"></i> 하노이 미딩 · 5박 연박</li>
+                    </ul>
+                    <a href="https://map.kakao.com/link/map/아라벨스위트,21.0305,105.7790" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-tm hover:bg-tm-dark text-white text-sm font-bold px-5 py-3 rounded-xl">
+                        <i class="fa-solid fa-location-dot"></i> 카카오맵에서 위치 보기
+                    </a>
+                    <div class="mt-5 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 text-sm text-slate-700 leading-relaxed">
+                        객실 배정은 현지 안내를 따라 주세요. 호텔 이미지는 참고용이며 실제 배정과 다를 수 있습니다. 현지 사정에 따라 동급 호텔로 변경될 수 있습니다.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="smart-info" class="py-16 bg-slate-50 border-t border-slate-200">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="text-center mb-10">
+                    <span class="brand-en text-tm font-extrabold tracking-[0.16em] text-[11px]">SMART TRAVEL</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">실시간 날씨 · 베트남어 회화</h2>
+                    <p class="text-sm text-slate-500 mt-2">하노이 현지 기온을 열 때마다 불러와, 옷차림 팁과 함께 보여 줍니다</p>
+                </div>
+                <div class="grid lg:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-gradient-to-br from-[#004098] to-[#002d6b] rounded-3xl p-6 text-white shadow-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-sm text-blue-100"><i class="fa-solid fa-location-dot mr-2"></i>하노이 실시간 날씨</h3>
+                        </div>
+                        <div class="flex justify-between items-end mb-2">
+                            <div>
+                                <span id="weather-temp" class="text-5xl font-black tracking-tighter">--°</span>
+                                <p id="weather-desc" class="text-sm font-medium mt-1 text-blue-100">하노이 기온을 불러오는 중...</p>
+                            </div>
+                            <div id="weather-icon" class="text-6xl animate-bounce"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                        </div>
+                        <div class="bg-white/20 rounded-xl p-3.5 text-xs leading-relaxed border border-white/20 mb-4">
+                            <p class="font-bold text-blue-50 mb-1"><i class="fa-solid fa-shirt mr-1"></i>오늘 옷차림 팁</p>
+                            <span id="clothing-desc">8월 하노이는 무덥고 소나기가 잦습니다. 통풍되는 옷과 가벼운 우산을 준비하세요.</span>
+                        </div>
+                        <p class="text-[10px] font-bold text-blue-200 mb-2">7일 예보 (스크롤)</p>
+                        <div id="weekly-forecast" class="flex overflow-x-auto no-scrollbar gap-2 pb-2 border-t border-white/10 pt-3">
+                            <p class="text-xs text-white/50">불러오는 중...</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-800 mb-4"><i class="fa-solid fa-circle-info text-tm mr-2"></i> 하노이 현지 기본 정보</h3>
+                        <div class="grid sm:grid-cols-2 gap-3 text-sm text-slate-700">
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100"><p class="text-xs font-bold text-slate-400 mb-1">시차</p><p class="font-bold">한국보다 2시간 느립니다 (UTC+7)</p></div>
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100"><p class="text-xs font-bold text-slate-400 mb-1">전압</p><p class="font-bold">220V · A/C형 · 멀티 어댑터 권장</p></div>
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100"><p class="text-xs font-bold text-slate-400 mb-1">8월 날씨</p><p class="font-bold">무더위·우기 · 소나기·자외선 강함</p></div>
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100"><p class="text-xs font-bold text-slate-400 mb-1">결제·통신</p><p class="font-bold">해외겸용 카드 · 로밍/eSIM 확인</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-tm rounded-3xl p-8 text-white shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div>
+                        <h3 class="font-bold text-2xl mb-2 flex items-center justify-center md:justify-start"><i class="fa-solid fa-comment-dots text-blue-300 mr-3"></i> 원클릭 생존 회화</h3>
+                        <p class="text-blue-100 text-sm leading-relaxed text-center md:text-left">식당, 이동, 긴급 상황 시 당황하지 마세요.<br>베트남어 문장을 화면에 바로 보여줄 수 있습니다.</p>
+                    </div>
+                    <button onclick="openPhraseModal()" class="w-full md:w-auto shrink-0 bg-white text-tm font-bold py-3 px-8 rounded-xl shadow-md hover:bg-blue-50 transition-colors active:scale-95 text-lg">
+                        스마트 회화판 열기 <i class="fa-solid fa-arrow-pointer ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div id="phrase-modal" class="fixed inset-0 z-[100] hidden flex-col items-center justify-end bg-black/80 backdrop-blur-sm sm:justify-center px-4 no-print" onclick="closePhraseModal()">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]" onclick="event.stopPropagation()">
+                <div class="bg-tm p-4 text-white flex justify-between items-center shrink-0">
+                    <h3 class="font-bold text-lg"><i class="fa-solid fa-language mr-2"></i> 베트남어 생존 회화</h3>
+                    <button onclick="closePhraseModal()" class="text-white/80 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+                <div class="p-5 bg-slate-50 grid grid-cols-2 gap-3 overflow-y-auto custom-scrollbar">
+                    <button onclick="showPhrase('👋','안녕하세요','Xin chào','씬 짜오')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-2 hover:bg-blue-50 transition-colors active:scale-95"><span class="text-3xl">👋</span><span class="text-sm font-bold text-slate-700">안녕하세요</span></button>
+                    <button onclick="showPhrase('🙏','감사합니다','Cảm ơn','깜 언')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-2 hover:bg-blue-50 transition-colors active:scale-95"><span class="text-3xl">🙏</span><span class="text-sm font-bold text-slate-700">감사합니다</span></button>
+                    <button onclick="showPhrase('🚻','화장실 어딨나요?','Nhà vệ sinh ở đâu?','냐 베 신 어 다우?')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-2 hover:bg-blue-50 transition-colors active:scale-95"><span class="text-3xl">🚻</span><span class="text-sm font-bold text-slate-700">화장실</span></button>
+                    <button onclick="showPhrase('💳','계산해 주세요','Tính tiền','띵 띠엔')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-2 hover:bg-blue-50 transition-colors active:scale-95"><span class="text-3xl">💳</span><span class="text-sm font-bold text-slate-700">계산요청</span></button>
+                    <button onclick="showPhrase('🌶️','덜 맵게 해주세요','Ít cay','잇 까이')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-2 hover:bg-blue-50 transition-colors active:scale-95"><span class="text-3xl">🌶️</span><span class="text-sm font-bold text-slate-700">덜 맵게</span></button>
+                    <button onclick="showPhrase('🧊','시원한 물 주세요','Cho tôi nước lạnh','쩌 또이 넉 라인')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-2 hover:bg-blue-50 transition-colors active:scale-95"><span class="text-3xl">🧊</span><span class="text-sm font-bold text-slate-700">얼음물</span></button>
+                    <button onclick="showPhrase('📉','너무 비싸요','Đắt quá','닷 콰')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-2 hover:bg-blue-50 transition-colors active:scale-95"><span class="text-3xl">📉</span><span class="text-sm font-bold text-slate-700">비싸요</span></button>
+                    <button onclick="showPhrase('👍','맛있어요','Ngon quá','넌 콰')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-2 hover:bg-blue-50 transition-colors active:scale-95"><span class="text-3xl">👍</span><span class="text-sm font-bold text-slate-700">맛있음</span></button>
+                    <button onclick="showPhrase('📸','사진 찍어주세요','Chụp ảnh giúp tôi','춥 아잉 줍 또이')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-2 hover:bg-blue-50 transition-colors active:scale-95"><span class="text-3xl">📸</span><span class="text-sm font-bold text-slate-700">사진촬영</span></button>
+                    <button onclick="showPhrase('🚨','도와주세요! 병원이 필요해요','Cứu tôi! Cần bệnh viện','끄우 또이! 껀 벤 비엔')" class="bg-rose-50 p-4 rounded-xl border border-rose-200 shadow-sm flex flex-col items-center gap-2 hover:bg-rose-100 transition-colors active:scale-95"><span class="text-3xl">🚨</span><span class="text-sm font-bold text-rose-700">긴급상황</span></button>
+                </div>
+                <div id="phrase-display" class="hidden flex-col items-center p-6 bg-white border-t border-slate-200 shrink-0">
+                    <span id="p-emoji" class="text-6xl mb-3 drop-shadow-sm"></span>
+                    <p id="p-kr-meaning" class="text-lg font-bold text-slate-600 mb-2"></p>
+                    <div class="bg-blue-50 border border-blue-100 py-6 px-4 rounded-2xl w-full text-center mb-3">
+                        <p id="p-local" class="text-3xl font-black text-tm mb-2 break-keep"></p>
+                        <p id="p-prn" class="text-sm font-bold text-blue-500 bg-white px-3 py-1 rounded-full inline-block shadow-sm"></p>
+                    </div>
+                    <p class="text-xs text-rose-500 font-bold animate-pulse"><i class="fa-solid fa-mobile-screen mr-1"></i> 화면을 현지인에게 직접 보여주세요</p>
+                </div>
+            </div>
+        </div>
+
+        
+        <section id="check" class="py-16 bg-white border-t border-slate-200">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="text-center mb-10"><h2 class="text-3xl font-bold text-slate-800">베트남 맞춤 준비물 체크리스트</h2>
+                    <p class="text-sm text-slate-500 mt-2">하노이 8월 날씨·입국신고·학교 일정을 반영했습니다. 체크 내용은 이 스마트폰에 저장됩니다.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-slate-50 p-8 rounded-3xl border border-slate-200 shadow-sm">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-bold text-xl"><i class="fa-solid fa-check-double text-tm mr-2"></i>필수 준비물</h3>
+                            <button onclick="promptResetChecklist()" class="text-xs text-slate-400 hover:text-red-500 underline">초기화</button>
+                        </div>
+                        <div id="checklist-container" class="space-y-3"></div>
+                    </div>
+                    <div class="bg-yellow-50 p-8 rounded-3xl border border-yellow-200 flex flex-col shadow-sm">
+                        <h3 class="font-bold text-xl mb-6 text-yellow-800"><i class="fa-solid fa-pen-clip mr-2"></i>자유 메모장</h3>
+                        <textarea id="travel-memo" class="flex-1 w-full min-h-[250px] bg-white p-5 rounded-2xl border border-yellow-300 resize-none focus:outline-none focus:ring-2 focus:ring-yellow-400 text-sm leading-relaxed" placeholder="여권 번호, 방 번호, 메모할 내용 등을 자유롭게 기록하세요. (자동 저장)"></textarea>
+                        <p class="text-[11px] text-yellow-800/70 mt-3 leading-relaxed">8월 하노이는 무더위와 소나기가 잦고, 올드쿼터·도자기촌 걷기가 많습니다. 통풍 옷과 미끄럼 적은 신발을 우선하세요.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="py-16 bg-blue-50 border-t border-blue-100">
+            <div class="container mx-auto px-4 max-w-6xl">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-slate-800">안심 비상 연락망</h2>
+                    <p class="text-sm text-slate-600 mt-2">여행 중 긴급 상황 시 즉시 문의해 주세요.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-tm text-white p-8 rounded-3xl shadow-md">
+                        <h4 class="font-bold text-xl mb-2">큐비글로벌 × 투어메이커</h4>
+                        <p class="text-xs text-blue-200 mb-6">행사 진행 · 현지 가이드 연결</p>
+                        <div class="space-y-4">
+                            <div class="contact-row"><span class="contact-badge bg-white/20 text-white">큐비</span><div><p class="font-bold">큐비글로벌</p><a href="tel:025255908" class="text-sm font-bold text-blue-200 hover:text-white">02-525-5908</a></div></div>
+                            <div class="contact-row"><span class="contact-badge bg-white/20 text-white">총괄</span><div><p class="font-bold">이재명 대표</p><a href="tel:01094437881" class="text-sm font-bold text-blue-200 hover:text-white">010-9443-7881</a></div></div>
+                            <div class="contact-row"><span class="contact-badge bg-white/20 text-white">사무실</span><div><p class="font-bold">투어메이커</p><a href="tel:0335622551" class="text-sm font-bold text-blue-200 hover:text-white">033-562-2551</a></div></div>
+                            <div class="contact-row"><span class="contact-badge bg-white/20 text-white">현지</span><div><p class="font-bold">현지 가이드 · 미정</p><p class="text-sm text-blue-200">추후 안내</p></div></div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-3xl border border-blue-100 shadow-md">
+                        <h4 class="font-bold text-xl text-rose-800 mb-5"><i class="fa-solid fa-building-columns mr-2"></i>주베트남 대한민국 대사관</h4>
+                        <p class="text-sm font-bold text-slate-800 mb-1">하노이 대사관 ☎ +84-24-3831-5110</p>
+                        <p class="text-xs font-bold text-slate-800 mt-5 pt-5 border-t">영사콜센터 (24시간)</p>
+                        <p class="text-sm font-bold text-rose-600 mt-1">☎ +82-2-3210-0404</p>
+                        <p class="text-xs text-slate-500 mt-4 leading-relaxed">긴급 상황에는 영사콜센터(국제전화)를 이용하세요.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="esg" class="py-16 bg-slate-800 text-white">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="flex flex-col md:flex-row items-center gap-10">
+                    <div class="md:w-5/12 text-center md:text-left">
+                        <div class="mb-4">
+                            <span class="inline-block bg-emerald-600 text-white text-xs px-4 py-1.5 rounded-full font-bold shadow-md"><i class="fa-solid fa-leaf mr-1"></i> ESG 실천 대시보드</span>
+                        </div>
+                        <h2 class="text-3xl font-bold mb-4 leading-tight">디지털 전환(DX)을 통한<br>친환경 여행 문화</h2>
+                        <p class="text-slate-300 text-sm leading-relaxed">본 행사는 스마트 가이드북 도입을 통해 종이 인쇄를 줄이고, 환경 보호 실천에 동참합니다.</p>
+                        <p class="text-[11px] text-slate-400 leading-relaxed mt-3">※ 종이 일정표 대신 스마트 가이드북을 사용해 1인당 평균 아래 자원을 절감하며, 디지털 전환(DX) 실천에 함께합니다.</p>
+                    </div>
+                    <div class="md:w-7/12 grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
+                        <div class="bg-amber-500/15 backdrop-blur rounded-3xl p-5 border border-amber-400/30 text-center shadow-lg">
+                            <p class="text-amber-300 text-xs font-bold mb-2">📊 실시간 가이드북 열람</p>
+                            <p class="text-3xl font-black text-white"><span class="tm-view-count-val">--</span><span class="text-sm font-medium ml-1">회</span></p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-3xl p-5 border border-white/20 text-center shadow-lg">
+                            <p class="text-emerald-300 text-xs font-bold mb-2">종이 절감</p>
+                            <p class="text-3xl font-black">8<span class="text-sm font-medium ml-1">장</span></p>
+                            <p class="text-[10px] text-slate-400 mt-1">1인 기준</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-3xl p-5 border border-white/20 text-center shadow-lg">
+                            <p class="text-sky-300 text-xs font-bold mb-2">탄소 감소</p>
+                            <p class="text-3xl font-black">38<span class="text-sm font-medium ml-1">g</span></p>
+                            <p class="text-[10px] text-slate-400 mt-1">1인 기준</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-3xl p-5 border border-white/20 text-center shadow-lg">
+                            <p class="text-blue-300 text-xs font-bold mb-2">물 절약</p>
+                            <p class="text-3xl font-black">75<span class="text-sm font-medium ml-1">L</span></p>
+                            <p class="text-[10px] text-slate-400 mt-1">1인 기준</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-100 pt-10 pb-20 text-center no-print border-t px-4">
+        <div class="max-w-3xl mx-auto w-full">
+            <div class="bg-white rounded-3xl p-6 md:p-8 border border-blue-100 shadow-md mb-8 text-left md:text-center w-full">
+                <div class="flex flex-wrap items-center justify-center gap-3 mb-3">
+                    <img src="assets/images/godal-logo.png" alt="고달초" class="h-10 w-10 rounded-full border border-slate-200 bg-white object-contain p-0.5">
+                    <img src="assets/images/qb-logo.png" alt="큐비글로벌" class="h-8 object-contain">
+                    <span class="inline-flex items-center gap-1.5 bg-blue-50 text-tm text-xs font-extrabold px-3 py-1 rounded-full border border-blue-200">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> TOURMAKER SMART GUIDEBOOK
+                    </span>
+                </div>
+                <h3 class="text-lg md:text-xl font-extrabold text-slate-800 mb-1.5">우리 모임·학교·기관도 스마트 가이드북으로 여행 준비하기</h3>
+                <p class="text-xs md:text-sm text-slate-500 leading-relaxed mb-5">맞춤 일정표, 실시간 도로 동선 지도, 체크리스트가 담긴 전용 웹 가이드북과 투명한 행정을 지원합니다.</p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button type="button" onclick="openTmInquiryModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-tm hover:bg-tm-dark text-white font-bold px-6 py-3.5 rounded-2xl shadow-md transition active:scale-95 text-sm">
+                        <i class="fa-solid fa-comments"></i> 투어메이커 맞춤 견적 · 상담 문의
+                    </button>
+                    <a href="https://tourmaker.kr/?utm_source=smart_guidebook&amp;utm_medium=footer_btn&amp;utm_campaign=270807_hanoi" target="_blank" rel="noopener" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold px-5 py-3.5 rounded-2xl border border-slate-200 transition text-sm">
+                        투어메이커 홈페이지 <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="w-full mb-5 px-4 py-3 rounded-xl bg-slate-200/70 border border-slate-300 text-[11px] text-slate-600 leading-relaxed text-left">
+                <p class="font-bold text-slate-800 mb-0.5">
+                    <i class="fa-solid fa-shield-halved text-[#004098] mr-1"></i> 지적재산권 보호 및 외부 유출 금지 안내
+                </p>
+                본 스마트 가이드북은 <strong>(주)투어메이커의 고유 지적재산</strong>입니다.
+                <strong class="tm-client-name">고달초</strong> 전용 제안서·스마트 가이드북이며, <strong>큐비글로벌 × 투어메이커</strong> 협업으로 제작되었습니다. 외부 유출 시 <strong>접속 IP 및 열람 횟수(현재 <span class="tm-view-count-val font-extrabold text-red-600">...</span>회)가 자동 기록</strong>됩니다.
+            </div>
+            <div class="pt-4 border-t border-slate-300/50 w-full">
+                <p class="text-[11px] font-black text-tm mb-2 tracking-wider">[System Powered by TOURMAKER]</p>
+                <p class="text-xs text-slate-600 font-medium leading-relaxed">본 스마트 가이드북은 <strong>큐비글로벌 × 투어메이커 트레블테크</strong> 기술로 제작되었습니다. · TM-270807-HANOI</p>
+                <p class="text-[11px] text-slate-700 font-medium mt-3 leading-relaxed">© 2026 이재명 · 투어메이커 스마트 가이드북 플랫폼<br><span class="font-bold text-[#004098]">한국저작권위원회 저작권 등록번호 C-2026-059022</span> (등록일 2026.11.12)</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="tm-inquiry-modal" class="fixed inset-0 z-[120] hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm px-0 sm:px-4 no-print" onclick="closeTmInquiryModal()">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-100 animate-fade-in-up" onclick="event.stopPropagation()">
+            <div class="bg-gradient-to-r from-[#004098] to-[#002d6b] p-5 text-white flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-extrabold tracking-widest uppercase text-sky-200 block">TOURMAKER CONSULTING DESK</span>
+                    <h3 class="font-bold text-lg mt-0.5">투어메이커 맞춤 여행 · 견적 문의</h3>
+                </div>
+                <button type="button" onclick="closeTmInquiryModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white" aria-label="닫기">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 bg-slate-50">
+                <a href="https://pf.kakao.com/_fxjxiQn/chat" target="_blank" rel="noopener" onclick="trackTmInquiry('kakao')" class="flex items-center justify-between p-4 rounded-2xl bg-[#FEE500] hover:brightness-95 text-slate-900 shadow-sm transition active:scale-[0.99]">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-slate-900/10 flex items-center justify-center text-xl font-black">💬</div>
+                        <div class="text-left">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-extrabold text-sm">카카오톡 비즈니스 1:1 상담</span>
+                                <span class="text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full">가장 추천</span>
+                                <span class="text-[10px] font-extrabold bg-slate-900 text-[#FEE500] px-2 py-0.5 rounded-full">조혁 이사 전담</span>
+                            </div>
+                            <p class="text-xs text-slate-800/80 mt-0.5">가장 빠른 상담 · 조혁 이사가 희망 여행지·인원·일정을 바로 응대합니다</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-700 text-xs"></i>
+                </a>
+
+                <button type="button" onclick="connectTmKakaoId()" class="w-full flex items-center justify-between p-4 rounded-2xl bg-white hover:bg-amber-50 border border-amber-200 text-slate-800 shadow-sm transition active:scale-[0.99]">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg"><i class="fa-solid fa-user-plus"></i></div>
+                        <div class="text-left">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-extrabold text-sm">이재명 대표 카톡 ID 친구추가</span>
+                                <span class="text-[10px] font-extrabold bg-amber-600 text-white px-2 py-0.5 rounded-full">inseodaeun</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">탭하면 ID가 복사됩니다 · 카카오톡에서 검색 후 친구추가</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-copy text-slate-400 text-xs"></i>
+                </button>
+
+                <a id="tm-sms-inquiry-link" href="sms:010-4249-4026" onclick="trackTmInquiry('sms')" class="flex items-center justify-between p-4 rounded-2xl bg-white hover:bg-sky-50 border border-sky-200 text-slate-800 shadow-sm transition active:scale-[0.99]">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg"><i class="fa-solid fa-comment-sms"></i></div>
+                        <div class="text-left">
+                            <span class="font-extrabold text-sm block">10초 문자(SMS) 간편 견적 문의</span>
+                            <p class="text-xs text-slate-500 mt-0.5">조혁 이사(010-4249-4026)에게 문의 양식이 자동 입력됩니다</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                </a>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <a href="tel:010-4249-4026" onclick="trackTmInquiry('call_jo')" class="p-3 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 text-left shadow-sm transition">
+                        <p class="text-[10px] font-bold text-emerald-700">현장·카톡·견적</p>
+                        <p class="font-extrabold text-sm text-slate-800 mt-0.5">조혁 이사</p>
+                        <p class="text-[11px] font-bold text-slate-600 mt-1"><i class="fa-solid fa-phone mr-0.5 text-emerald-600"></i>010-4249-4026</p>
+                    </a>
+                    <a href="tel:010-9443-7881" onclick="trackTmInquiry('call_lee')" class="p-3 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 text-left shadow-sm transition">
+                        <p class="text-[10px] font-bold text-tm">총괄·기획</p>
+                        <p class="font-extrabold text-sm text-slate-800 mt-0.5">이재명 대표</p>
+                        <p class="text-[11px] font-bold text-slate-600 mt-1"><i class="fa-solid fa-phone mr-0.5 text-tm"></i>010-9443-7881</p>
+                    </a>
+                    <a href="tel:033-562-2551" onclick="trackTmInquiry('call_office')" class="p-3 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 text-left shadow-sm transition">
+                        <p class="text-[10px] font-bold text-slate-500">사무실</p>
+                        <p class="font-extrabold text-sm text-slate-800 mt-0.5">투어메이커</p>
+                        <p class="text-[11px] font-bold text-slate-600 mt-1"><i class="fa-solid fa-phone mr-0.5 text-slate-500"></i>033-562-2551</p>
+                    </a>
+                </div>
+
+                <a href="https://tourmaker.kr/?utm_source=smart_guidebook&amp;utm_medium=inquiry_modal&amp;utm_campaign=270807_hanoi" target="_blank" rel="noopener" onclick="trackTmInquiry('website')" class="flex items-center justify-between p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-sm"><i class="fa-solid fa-globe text-sky-300"></i></div>
+                        <div class="text-left">
+                            <span class="font-bold text-sm block">투어메이커 공식 홈페이지 · 포트폴리오</span>
+                            <p class="text-[11px] text-slate-300 mt-0.5">tourmaker.kr · 대표전화 033-562-2551</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-2xl z-[9999] transition-all duration-300 translate-y-20 opacity-0 no-print pointer-events-none text-sm font-bold flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-green-400"></i> <span id="toast-msg"></span>
+    </div>
+
+    <div id="custom-confirm" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/60 backdrop-blur-sm px-4 no-print">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center transform transition-transform">
+            <h3 class="text-xl font-bold mb-2 text-slate-800">초기화 확인</h3>
+            <p class="text-slate-600 text-sm mb-6">저장된 체크리스트를 초기화하시겠습니까?</p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 bg-slate-100 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-200">취소</button>
+                <button onclick="executeResetChecklist()" class="flex-1 bg-rose-600 text-white py-3 rounded-xl font-bold shadow-md hover:bg-rose-700">초기화</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="md:hidden fixed bottom-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 flex justify-around py-2 pb-safe z-50 text-[10px] text-slate-500 font-medium shadow-[0_-10px_20px_-5px_rgba(0,0,0,0.05)] no-print">
+        <a href="#home" class="flex flex-col items-center gap-1 p-2 text-tm"><i class="fa-solid fa-house text-xl mb-0.5"></i>홈</a>
+        <a href="#map-section" class="flex flex-col items-center gap-1 p-2"><i class="fa-solid fa-map-location-dot text-xl mb-0.5"></i>동선</a>
+        <a href="#schedule" class="flex flex-col items-center gap-1 p-2"><i class="fa-regular fa-calendar-days text-xl mb-0.5"></i>일정표</a>
+        <a href="#smart-info" class="flex flex-col items-center gap-1 p-2"><i class="fa-solid fa-wand-magic-sparkles text-xl mb-0.5"></i>여행비서</a>
+    </div>
+
+    <script>
+        function showToast(m){const t=document.getElementById('toast');document.getElementById('toast-msg').innerText=m;t.classList.remove('translate-y-20','opacity-0');setTimeout(()=>t.classList.add('translate-y-20','opacity-0'),3000);}
+
+        // 개발용 테스트. URL ?test_date=YYYY-MM-DD 가 TEST_DATE보다 우선.
+        const TEST_DATE = "";
+        const EVENT_START = '2027-08-07', EVENT_END = '2027-08-12';
+        const EVENT_DAYS = {
+            '2027-08-07': 'day1',
+            '2027-08-08': 'day2',
+            '2027-08-09': 'day3',
+            '2027-08-10': 'day4',
+            '2027-08-11': 'day5',
+            '2027-08-12': 'day6'
+        };
+        function getGuidebookToday() {
+            const q = new URLSearchParams(location.search).get('test_date');
+            if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return q;
+            if (TEST_DATE) return TEST_DATE;
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+        }
+        function ymdDiffDays(a, b) {
+            const [ay, am, ad] = a.split('-').map(Number);
+            const [by, bm, bd] = b.split('-').map(Number);
+            return Math.round((Date.UTC(ay, am - 1, ad) - Date.UTC(by, bm - 1, bd)) / 86400000);
+        }
+        function getTodayDayKey() { return EVENT_DAYS[getGuidebookToday()] || null; }
+
+        function updateDday(){
+            const today = getGuidebookToday();
+            const start = EVENT_START, end = EVENT_END;
+            const badge = document.getElementById('d-day-badge'), hero = document.getElementById('hero-date');
+            if (!badge) return;
+            if (today < start) {
+                badge.className = 'bg-tm text-white text-[10px] px-3 py-1 rounded-full font-bold shadow-sm animate-pulse';
+                badge.innerText = 'D-' + ymdDiffDays(start, today);
+            } else if (today <= end) {
+                const d = ymdDiffDays(today, start) + 1;
+                badge.className = 'bg-rose-500 text-white text-[10px] px-3 py-1 rounded-full font-bold shadow-sm animate-pulse';
+                badge.innerText = '📍 ' + d + '일차 진행중';
+                if (hero) {
+                    hero.innerHTML = '현재 하노이 여정의 ' + d + '일차가 진행 중입니다.';
+                    hero.className = 'text-base md:text-lg text-white font-bold bg-rose-500/80 inline-block px-6 py-2.5 rounded-2xl mt-4 backdrop-blur-sm shadow-xl tracking-wide';
+                }
+            } else {
+                badge.className = 'bg-slate-500 text-white text-[10px] px-3 py-1 rounded-full font-bold';
+                badge.innerText = '🏁 여정 종료';
+                if (hero) {
+                    hero.innerHTML = '모든 여정이 종료되었습니다. 좋은 추억으로 오래 간직되길 바랍니다.';
+                    hero.className = 'text-sm md:text-base text-slate-200 font-medium bg-slate-800/80 inline-block px-6 py-2.5 rounded-2xl mt-4 backdrop-blur-sm border border-slate-600 shadow-xl tracking-wide';
+                }
+            }
+        }
+        updateDday();
+
+        function isInAppBrowser() {
+            const ua = (navigator.userAgent || '').toLowerCase();
+            return /kakaotalk|naver|line\/|fbav|instagram|daumapps|everytimeapp|band\//.test(ua);
+        }
+        function handlePrint() {
+            if (isInAppBrowser()) {
+                alert('이 앱에서는 인쇄가 어려워요.\n다른 브라우저나 PC에서 열어 주세요.');
+                return;
+            }
+            window.print();
+        }
+
+        function goToTodaySchedule() {
+            const dayKey = getTodayDayKey();
+            if (dayKey) changeMapAndTab(dayKey);
+            document.getElementById('schedule')?.scrollIntoView({ behavior: 'smooth' });
+        }
+        function goToTodayRoute() {
+            const dayKey = getTodayDayKey();
+            if (dayKey) changeMapAndTab(dayKey);
+            document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth' });
+        }
+        function initEventDayUI() {
+            const bar = document.getElementById('event-day-bar');
+            if (!bar) return;
+            const dayKey = getTodayDayKey();
+            const isEventDay = !!dayKey;
+            bar.classList.toggle('hidden', !isEventDay);
+            document.body.classList.toggle('event-day', isEventDay);
+        }
+
+        let mapInited = false;
+        let currentMap = null;
+        let mapLayers = [];
+        let mapDrawSeq = 0;
+        let activeBus = null;
+        const osrmCache = {};
+        const spots = {
+            icn: { coords:[37.4602, 126.4407], title:'인천공항 T2', color:'#64748b', icon:'✈️' },
+            han: { coords:[21.2212, 105.8072], title:'하노이 노이바이', color:'#0ea5e9', icon:'🛬' },
+            hotel: { coords:[21.0305, 105.7790], title:'아라벨 스위트', color:'#004098', icon:'🏨' },
+            badinh: { coords:[21.0367, 105.8347], title:'바딘광장', color:'#10b981', icon:'🏛️' },
+            opera: { coords:[21.0243, 105.8578], title:'오페라하우스', color:'#10b981', icon:'🎭' },
+            train: { coords:[21.0309, 105.8465], title:'기찻길', color:'#10b981', icon:'🚂' },
+            hoankiem: { coords:[21.0285, 105.8520], title:'호안끼엠', color:'#10b981', icon:'🌊' },
+            ans: { coords:[21.02144, 105.80488], title:'ANS 학교', color:'#8b5cf6', icon:'🏫' },
+            batrang: { coords:[20.9756, 105.9153], title:'밧짱 도자기', color:'#f59e0b', icon:'🏺' },
+            megagrand: { coords:[20.9531, 105.9216], title:'메가 그랜드 월드', color:'#f43f5e', icon:'🛶' }
+        };
+        const LEG_INFO = {
+            'icn>han': { label: 'KE447 직항', time: '약 4시간 40분\n18:55 → 21:35' },
+            'han>icn': { label: 'KE442 직항', time: '약 4시간 30분\n12:05 → 18:35' }
+        };
+        const HOME_KEYS = ['icn'];
+        const mapHints = {
+            all: '전체 여정 — 인천 ↔ 하노이 직항(점선) + 하노이·ANS·밧짱·메가그랜드 전용차량 실제 도로 동선',
+            day1: '1일차 동선 — 인천공항 ✈️ 하노이공항 → 호텔',
+            day2: '2일차 동선 — 호텔 → 바딘 → 오페라 → 기찻길 → 호안끼엠 → 호텔',
+            day3: '3일차 동선 — 호텔 → ANS 학교 → 호텔',
+            day4: '4일차 동선 — 호텔 → ANS 학교 → 호텔',
+            day5: '5일차 동선 — 호텔 → 밧짱 → 메가 그랜드 월드 → 호텔',
+            day6: '6일차 동선 — 호텔 → 하노이공항 ✈️ 인천'
+        };
+        const routes = {
+            all: {
+                points: ['icn','han','hotel','badinh','opera','train','hoankiem','ans','batrang','megagrand'],
+                maxZoom: 10,
+                lines: [
+                    { pts: ['icn','han'], color: '#004098', mode: 'air' },
+                    { pts: ['han','hotel'], color: '#0ea5e9' },
+                    { pts: ['hotel','badinh','opera','train','hoankiem','hotel'], color: '#10b981' },
+                    { pts: ['hotel','ans','hotel'], color: '#8b5cf6' },
+                    { pts: ['hotel','batrang','megagrand','hotel'], color: '#f59e0b' },
+                    { pts: ['hotel','han'], color: '#ec4899' },
+                    { pts: ['han','icn'], color: '#004098', mode: 'air' }
+                ]
+            },
+            day1: {
+                points: ['icn','han','hotel'],
+                maxZoom: 12,
+                lines: [
+                    { pts: ['icn','han'], color: '#004098', mode: 'air' },
+                    { pts: ['han','hotel'], color: '#0ea5e9' }
+                ]
+            },
+            day2: {
+                points: ['hotel','badinh','opera','train','hoankiem'],
+                maxZoom: 13,
+                lines: [{ pts: ['hotel','badinh','opera','train','hoankiem','hotel'], color: '#10b981' }]
+            },
+            day3: {
+                points: ['hotel','ans'],
+                maxZoom: 13,
+                lines: [{ pts: ['hotel','ans','hotel'], color: '#8b5cf6' }]
+            },
+            day4: {
+                points: ['hotel','ans'],
+                maxZoom: 13,
+                lines: [{ pts: ['hotel','ans','hotel'], color: '#8b5cf6' }]
+            },
+            day5: {
+                points: ['hotel','batrang','megagrand'],
+                maxZoom: 12,
+                lines: [{ pts: ['hotel','batrang','megagrand','hotel'], color: '#f59e0b' }]
+            },
+            day6: {
+                points: ['hotel','han','icn'],
+                maxZoom: 11,
+                lines: [
+                    { pts: ['hotel','han'], color: '#ec4899' },
+                    { pts: ['han','icn'], color: '#004098', mode: 'air' }
+                ]
+            }
+        };
+
+        function isMobileView(){ return window.matchMedia('(max-width:768px)').matches; }
+        function pathMeters(path) {
+            let total = 0;
+            for (let i = 1; i < path.length; i++) total += L.latLng(path[i - 1]).distanceTo(L.latLng(path[i]));
+            return total;
+        }
+        function formatApproxKm(meters) {
+            if (!meters || meters <= 0) return '';
+            if (meters < 800) return '약 ' + Math.max(100, Math.round(meters / 100) * 100) + 'm';
+            const km = meters / 1000;
+            if (km < 10) return '약 ' + (Math.round(km * 2) / 2) + 'km';
+            if (km < 50) return '약 ' + Math.round(km) + 'km';
+            if (km < 400) return '약 ' + Math.round(km / 5) * 5 + 'km';
+            return '약 ' + (Math.round(km / 50) * 50).toLocaleString() + 'km';
+        }
+        function estimateSeconds(meters, mode) {
+            if (!meters || meters <= 0) return 0;
+            if (mode === 'air') return meters / (800 / 3.6);
+            return meters / (28 / 3.6);
+        }
+        function groupTravelSeconds(seconds, mode) {
+            if (!seconds || seconds <= 0) return 0;
+            if (mode === 'air') return seconds;
+            return Math.max(10 * 60, seconds * 1.3 + 8 * 60);
+        }
+        function formatApproxTime(seconds) {
+            if (!seconds || seconds <= 0) return '';
+            const min = Math.max(1, Math.ceil(seconds / 60));
+            if (min < 55) return '약 ' + Math.max(10, Math.ceil(min / 5) * 5) + '분';
+            const rounded = Math.ceil(min / 10) * 10;
+            const h = Math.floor(rounded / 60);
+            const m = rounded % 60;
+            if (!h) return '약 ' + m + '분';
+            if (!m) return '약 ' + h + '시간';
+            return '약 ' + h + '시간 ' + m + '분';
+        }
+        function setMapDistance(fromKey, toKey, meters, seconds, mode) {
+            const box = document.getElementById('map-distance');
+            const legEl = document.getElementById('map-distance-leg');
+            const timeEl = document.getElementById('map-distance-time');
+            const kmEl = document.getElementById('map-distance-km');
+            if (!box || !legEl || !timeEl || !kmEl) return;
+            const info = LEG_INFO[fromKey + '>' + toKey] || {};
+            const kmLabel = formatApproxKm(meters);
+            const timeLabel = info.time || formatApproxTime(groupTravelSeconds(seconds, mode));
+            if (!fromKey || (!kmLabel && !timeLabel)) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            legEl.textContent = spots[fromKey].title + ' → ' + spots[toKey].title + (info.label ? ' (' + info.label + ')' : '');
+            timeEl.textContent = timeLabel;
+            kmEl.textContent = kmLabel && mode === 'air' ? '항공 직선 ' + kmLabel : kmLabel;
+        }
+        function pinIcon(spot) {
+            return L.divIcon({
+                className: 'custom-icon',
+                html: `<div class="map-pin-wrap"><div class="map-pin-dot" style="background:${spot.color};">${spot.icon}</div><span class="map-pin-label">${spot.title}</span></div>`,
+                iconSize: [96, 52],
+                iconAnchor: [48, 16]
+            });
+        }
+        const PLANE_REST_DEG = 45;
+        const BUS_REST_DEG = 90;
+        function bearingDeg(from, to) {
+            const lat1 = from[0] * Math.PI / 180;
+            const lat2 = to[0] * Math.PI / 180;
+            const dLng = (to[1] - from[1]) * Math.PI / 180;
+            const y = Math.sin(dLng) * Math.cos(lat2);
+            const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+            return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+        }
+        function headingPair(latlngs, i) {
+            const a = latlngs[Math.max(0, Math.min(i, latlngs.length - 1))];
+            let j = Math.min(Math.max(i + 1, 1), latlngs.length - 1);
+            while (j < latlngs.length - 1 && L.latLng(a).distanceTo(L.latLng(latlngs[j])) < 40) j++;
+            return [a, latlngs[j]];
+        }
+        function vehicleCssTransform(mode, from, to) {
+            if (!from || !to) return 'rotate(0deg)';
+            if (L.latLng(from).distanceTo(L.latLng(to)) < 8) return null;
+            const heading = bearingDeg(from, to);
+            const rest = mode === 'air' ? PLANE_REST_DEG : BUS_REST_DEG;
+            let rot = heading - rest;
+            while (rot > 180) rot -= 360;
+            while (rot < -180) rot += 360;
+            if (mode !== 'air' && Math.abs(rot) > 90) {
+                const flipRot = rot > 0 ? rot - 180 : rot + 180;
+                return `scaleX(-1) rotate(${flipRot}deg)`;
+            }
+            return `rotate(${rot}deg)`;
+        }
+        function vehicleIcon(mode, from, to) {
+            const emoji = mode === 'air' ? '✈️' : '🚌';
+            const transform = vehicleCssTransform(mode, from, to) || 'rotate(0deg)';
+            return L.divIcon({
+                className: 'custom-icon',
+                html: `<div class="map-bus" data-mode="${mode}" style="transform:${transform}">${emoji}</div>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+            });
+        }
+        function applyVehicleHeading(marker, from, to, mode) {
+            if (!marker || !from || !to) return;
+            const transform = vehicleCssTransform(mode, from, to);
+            if (!transform) return;
+            const el = marker.getElement()?.querySelector('.map-bus');
+            if (el) el.style.transform = transform;
+        }
+        function clearMapLayers() {
+            if (activeBus) activeBus._aborted = true;
+            activeBus = null;
+            mapLayers.forEach(layer => {
+                if (layer._aborted !== undefined) layer._aborted = true;
+                currentMap.removeLayer(layer);
+            });
+            mapLayers = [];
+        }
+        async function roadPath(pts) {
+            const key = pts.map(p => p.join(',')).join('|');
+            if (osrmCache[key]) return osrmCache[key];
+            try {
+                const coords = pts.map(p => `${p[1]},${p[0]}`).join(';');
+                const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`);
+                const data = await res.json();
+                if (data.code === 'Ok' && data.routes && data.routes[0]) {
+                    const path = data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+                    const packed = { path, meters: data.routes[0].distance, seconds: data.routes[0].duration };
+                    osrmCache[key] = packed;
+                    return packed;
+                }
+            } catch (e) { /* straight fallback */ }
+            const meters = pathMeters(pts);
+            return { path: pts, meters, seconds: estimateSeconds(meters, 'drive') };
+        }
+        function lineDuration(pixelLength, routeKey) {
+            const mobile = isMobileView();
+            const allView = routeKey === 'all';
+            const min = mobile ? (allView ? 2400 : 4200) : (allView ? 1500 : 2400);
+            const max = mobile ? (allView ? 4200 : 8400) : (allView ? 2800 : 4600);
+            const pxPerMs = mobile ? (allView ? 0.18 : 0.10) : 0.22;
+            return Math.max(min, Math.min(max, pixelLength / pxPerMs));
+        }
+        function whenPathReady(polyline) {
+            return new Promise(resolve => {
+                let tries = 24;
+                const tick = () => {
+                    const el = polyline.getElement();
+                    if (el && typeof el.getTotalLength === 'function') resolve(el);
+                    else if (tries-- > 0) requestAnimationFrame(tick);
+                    else resolve(null);
+                };
+                requestAnimationFrame(tick);
+            });
+        }
+        function animateLine(polyline, duration) {
+            return new Promise(async resolve => {
+                const path = await whenPathReady(polyline);
+                if (!path) { resolve(duration); return; }
+                const length = path.getTotalLength();
+                const ms = duration || 1400;
+                path.style.transition = 'none';
+                path.style.strokeDasharray = length + ' ' + length;
+                path.style.strokeDashoffset = String(length);
+                path.getBoundingClientRect();
+                path.style.transition = `stroke-dashoffset ${ms}ms ease-in-out`;
+                path.style.strokeDashoffset = '0';
+                setTimeout(() => resolve(ms), ms + 40);
+            });
+        }
+        function moveMarkerAlong(marker, latlngs, duration, mode) {
+            return new Promise(resolve => {
+                if (!marker || !latlngs || latlngs.length < 2) { resolve(); return; }
+                const dists = [0];
+                let total = 0;
+                for (let i = 1; i < latlngs.length; i++) {
+                    total += L.latLng(latlngs[i - 1]).distanceTo(L.latLng(latlngs[i]));
+                    dists.push(total);
+                }
+                if (total === 0) { resolve(); return; }
+                const [h0a, h0b] = headingPair(latlngs, 0);
+                applyVehicleHeading(marker, h0a, h0b, mode);
+                const start = performance.now();
+                const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                function frame(now) {
+                    if (marker._aborted) { resolve(); return; }
+                    const t = Math.min(1, (now - start) / duration);
+                    const target = total * ease(t);
+                    let i = 1;
+                    while (i < dists.length && dists[i] < target) i++;
+                    const a = latlngs[i - 1];
+                    const b = latlngs[Math.min(i, latlngs.length - 1)];
+                    const span = (dists[i] - dists[i - 1]) || 1;
+                    const f = (target - dists[i - 1]) / span;
+                    marker.setLatLng([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+                    const [ha, hb] = headingPair(latlngs, i - 1);
+                    applyVehicleHeading(marker, ha, hb, mode || marker._mode || 'drive');
+                    if (t < 1) requestAnimationFrame(frame);
+                    else resolve();
+                }
+                requestAnimationFrame(frame);
+            });
+        }
+        function fitPath(path, maxZoom) {
+            return new Promise(resolve => {
+                if (!currentMap || !path || path.length < 2) { resolve(); return; }
+                const b = L.latLngBounds(path);
+                let done = false;
+                const finish = () => { if (done) return; done = true; currentMap.off('moveend', finish); resolve(); };
+                currentMap.once('moveend', finish);
+                currentMap.fitBounds(b.pad(0.18), { animate: true, duration: 0.7, maxZoom: maxZoom || 12, padding: [44, 44] });
+                setTimeout(finish, 850);
+            });
+        }
+        async function drawMap(routeKey) {
+            if (!currentMap) return;
+            const seq = ++mapDrawSeq;
+            clearMapLayers();
+            const routeData = routes[routeKey] || routes.all;
+            const hintEl = document.getElementById('map-hint');
+            if (hintEl) hintEl.textContent = mapHints[routeKey] || mapHints.all;
+            setMapDistance('', '', 0, 0);
+            const bounds = L.latLngBounds(routeData.points.map(key => spots[key].coords));
+            currentMap.fitBounds(bounds, { padding: [50, 50], maxZoom: routeData.maxZoom || 11 });
+            setTimeout(() => currentMap.invalidateSize(), 120);
+            const legs = [];
+            routeData.lines.forEach(lineDef => {
+                for (let i = 0; i < lineDef.pts.length - 1; i++) {
+                    legs.push({ from: lineDef.pts[i], to: lineDef.pts[i + 1], color: lineDef.color, mode: lineDef.mode || 'drive' });
+                }
+            });
+            const packed = await Promise.all(legs.map(async leg => {
+                if (leg.mode === 'air') {
+                    const path = [spots[leg.from].coords, spots[leg.to].coords];
+                    const meters = pathMeters(path);
+                    return { path, meters, seconds: estimateSeconds(meters, 'air') };
+                }
+                return roadPath([spots[leg.from].coords, spots[leg.to].coords]);
+            }));
+            if (seq !== mapDrawSeq) return;
+            const paths = packed.map(item => item.path);
+            await new Promise(r => setTimeout(r, 260));
+            if (seq !== mapDrawSeq) return;
+            paths.forEach((path, i) => {
+                const ghost = L.polyline(path, {
+                    color: '#94a3b8', weight: 3, opacity: 0.2,
+                    dashArray: legs[i].mode === 'air' ? '10,10' : null,
+                    lineJoin: 'round', lineCap: 'round'
+                }).addTo(currentMap);
+                mapLayers.push(ghost);
+            });
+            const placed = new Set();
+            const addPin = (key) => {
+                if (!key || placed.has(key)) return;
+                placed.add(key);
+                const spot = spots[key];
+                const marker = L.marker(spot.coords, { icon: pinIcon(spot), zIndexOffset: 200, keyboard: false })
+                    .addTo(currentMap)
+                    .bindTooltip(spot.title, { direction: 'top', offset: [0, -16] });
+                mapLayers.push(marker);
+            };
+            const legMaxZoom = (leg) => {
+                if (leg.mode === 'air') return 5;
+                if (routeKey === 'all') return 11;
+                return Math.max(routeData.maxZoom || 12, 11);
+            };
+            await fitPath(paths[0], legMaxZoom(legs[0]));
+            if (seq !== mapDrawSeq) return;
+            addPin(legs[0].from);
+            const firstLeg = legs[0];
+            const bus = L.marker(spots[firstLeg.from].coords, {
+                icon: vehicleIcon(firstLeg.mode, spots[firstLeg.from].coords, spots[firstLeg.to].coords),
+                zIndexOffset: 900, keyboard: false, interactive: false
+            }).addTo(currentMap);
+            bus._aborted = false;
+            bus._mode = firstLeg.mode;
+            activeBus = bus;
+            mapLayers.push(bus);
+            for (let i = 0; i < legs.length; i++) {
+                if (seq !== mapDrawSeq) return;
+                const leg = legs[i];
+                const path = paths[i];
+                const meters = packed[i].meters || pathMeters(path);
+                const seconds = packed[i].seconds || estimateSeconds(meters, leg.mode);
+                bus._mode = leg.mode;
+                bus.setIcon(vehicleIcon(leg.mode, spots[leg.from].coords, spots[leg.to].coords));
+                bus.setLatLng(path[0]);
+                setMapDistance(leg.from, leg.to, meters, seconds, leg.mode);
+                await fitPath(path, legMaxZoom(leg));
+                if (seq !== mapDrawSeq) return;
+                const poly = L.polyline(path, {
+                    color: leg.color, weight: leg.mode === 'air' ? 3 : 5, opacity: 0.95,
+                    dashArray: leg.mode === 'air' ? '10 8' : null,
+                    lineJoin: 'round', lineCap: 'round'
+                }).addTo(currentMap);
+                mapLayers.push(poly);
+                const ready = await whenPathReady(poly);
+                const ms = lineDuration(ready ? ready.getTotalLength() : 400, routeKey);
+                await Promise.all([animateLine(poly, ms), moveMarkerAlong(bus, path, ms, leg.mode)]);
+                if (seq !== mapDrawSeq) return;
+                if (ready) {
+                    ready.style.transition = 'none';
+                    ready.style.strokeDasharray = '';
+                    ready.style.strokeDashoffset = '';
+                }
+                addPin(leg.to);
+                await new Promise(r => setTimeout(r, isMobileView() ? 420 : 260));
+            }
+            if (seq !== mapDrawSeq) return;
+            if (bus && currentMap.hasLayer(bus)) currentMap.removeLayer(bus);
+            mapLayers = mapLayers.filter(layer => layer !== bus);
+            if (activeBus === bus) activeBus = null;
+            const finalKeys = routeData.points.filter(k => !HOME_KEYS.includes(k));
+            const overviewKeys = finalKeys.length ? finalKeys : routeData.points;
+            currentMap.fitBounds(L.latLngBounds(overviewKeys.map(k => spots[k].coords)), {
+                padding: [40, 40],
+                maxZoom: routeKey === 'all' ? 10 : Math.min(routeData.maxZoom || 12, 12),
+                animate: true
+            });
+            setTimeout(() => currentMap.invalidateSize(), 160);
+        }
+        function mapZoom(delta) {
+            if (!currentMap) return;
+            if (delta > 0) currentMap.zoomIn();
+            else currentMap.zoomOut();
+        }
+        window.mapZoom = mapZoom;
+        function showDayScheduleTab(dayId) {
+            const schedDay = (dayId && dayId !== 'all') ? dayId : 'day1';
+            document.querySelectorAll('.schedule-content').forEach(el => el.classList.add('hidden'));
+            const t = document.getElementById(schedDay);
+            if (t) { t.classList.remove('hidden'); t.classList.add('animate-fade-in-up'); }
+            document.querySelectorAll('.sched-tab').forEach(btn => {
+                btn.classList.remove('text-tm', 'border-b-2', 'border-tm');
+                btn.classList.add('text-slate-500');
+            });
+            document.querySelectorAll(`button[onclick="changeMapAndTab('${schedDay}')"]`).forEach(btn => {
+                if (btn.classList.contains('sched-tab')) {
+                    btn.classList.add('text-tm', 'border-b-2', 'border-tm');
+                    btn.classList.remove('text-slate-500');
+                }
+            });
+        }
+        function setMapBtnActive(dayId) {
+            document.querySelectorAll('.map-tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-tm', 'text-white', 'border-tm', 'shadow-sm');
+                btn.classList.add('bg-white', 'text-slate-600', 'border-slate-300');
+            });
+            const targetBtn = document.getElementById('btn-map-' + dayId);
+            if (targetBtn) {
+                targetBtn.classList.add('active', 'bg-tm', 'text-white', 'border-tm', 'shadow-sm');
+                targetBtn.classList.remove('bg-white', 'text-slate-600', 'border-slate-300');
+            }
+        }
+        function initMap(initialKey) {
+            if (mapInited || typeof L === 'undefined') return;
+            mapInited = true;
+            currentMap = L.map('map', { scrollWheelZoom: false, zoomControl: false });
+            if (typeof L.maplibreGL === 'function') {
+                L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/positron' }).addTo(currentMap);
+            } else {
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 19, attribution: 'Tiles © Esri'
+                }).addTo(currentMap);
+            }
+            const startKey = initialKey || getTodayDayKey() || (isMobileView() ? 'day1' : 'all');
+            setMapBtnActive(startKey);
+            if (startKey !== 'all') showDayScheduleTab(startKey);
+            drawMap(startKey);
+        }
+        async function changeMapAndTab(dayId) {
+            showDayScheduleTab(dayId);
+            setMapBtnActive(dayId);
+            if (!currentMap) { initMap(dayId); return; }
+            drawMap(dayId);
+        }
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => { if (currentMap) currentMap.invalidateSize(); }, 200);
+        });
+        window.addEventListener('load', () => {
+            initMap();
+            initEventDayUI();
+        });
+
+        async function initLiveWidgets() {
+            const wEl = document.getElementById('weekly-forecast');
+            try {
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=21.0285&longitude=105.8542&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=Asia%2FHo_Chi_Minh');
+                const data = await res.json();
+                const temp = Math.round(data.current_weather.temperature);
+                const code = data.current_weather.weathercode;
+
+                document.getElementById('weather-temp').innerText = temp + "°";
+
+                function getW(c) {
+                    if (c <= 3) return { i: "fa-sun", col: "text-yellow-300", d: "맑음/구름" };
+                    if (c >= 51 && c <= 67) return { i: "fa-cloud-rain", col: "text-blue-300", d: "비" };
+                    return { i: "fa-cloud", col: "text-slate-300", d: "흐림" };
+                }
+                const cur = getW(code);
+                document.getElementById('weather-icon').innerHTML = `<i class="fa-solid ${cur.i} ${cur.col}"></i>`;
+                document.getElementById('weather-desc').innerText = cur.d;
+                document.getElementById('weather-icon').classList.remove('animate-bounce');
+
+                let clo = "";
+                if (temp >= 28) clo = "더운 날씨입니다. 통풍되는 여름 옷차림과 자외선 차단제를 권장합니다.";
+                else if (temp >= 22) clo = "8월 하노이는 무덥고 소나기가 잦습니다. 통풍되는 옷과 가벼운 우산을 준비하세요.";
+                else clo = "선선할 수 있습니다. 얇은 자켓이나 가디건을 챙기세요.";
+                document.getElementById('clothing-desc').innerText = clo;
+
+                const days = ['일','월','화','수','목','금','토'];
+                wEl.innerHTML = data.daily.time.slice(0,7).map((t, i) => {
+                    const d = new Date(t); const dn = i===0 ? '오늘' : days[d.getDay()];
+                    const info = getW(data.daily.weathercode[i]);
+                    return `<div class="flex flex-col items-center bg-white/10 px-3 py-2 rounded-xl min-w-[65px] border border-white/20 shrink-0"><span class="text-[10px] font-bold text-blue-100 mb-1">${dn}</span><i class="fa-solid ${info.i} ${info.col} mb-1"></i><div class="font-bold text-[10px]"><span class="text-blue-200">${Math.round(data.daily.temperature_2m_min[i])}°</span><span class="text-white/50 mx-0.5">/</span><span class="text-rose-200">${Math.round(data.daily.temperature_2m_max[i])}°</span></div></div>`;
+                }).join('');
+            } catch (e) {
+                wEl.innerHTML = '<p class="text-xs text-rose-200 p-2">날씨 정보를 불러오지 못했습니다.</p>';
+                document.getElementById('weather-icon').classList.remove('animate-bounce');
+            }
+
+        }
+        initLiveWidgets();
+
+        function openPhraseModal() { document.getElementById('phrase-modal').classList.remove('hidden'); document.getElementById('phrase-modal').classList.add('flex'); }
+        function closePhraseModal() { document.getElementById('phrase-modal').classList.add('hidden'); document.getElementById('phrase-modal').classList.remove('flex'); document.getElementById('phrase-display').classList.add('hidden'); }
+        function showPhrase(e, k, l, p) {
+            document.getElementById('p-emoji').innerText = e;
+            document.getElementById('p-kr-meaning').innerText = k;
+            document.getElementById('p-local').innerText = l;
+            document.getElementById('p-prn').innerText = p;
+            const d = document.getElementById('phrase-display');
+            d.classList.remove('hidden'); d.classList.add('flex');
+        }
+
+        const PAI_MEMO = `비자종류: 단방향면제 (Unilateral exemption)
+비자번호: 입력하지 않음 (빈칸)
+여행목적: Tourism (관광)
+국적: Korea (Republic of)
+입국항공: KE447
+입국일: 2027-08-07
+입국공항: Noi Bai International Airport
+출발지: Incheon
+출국항공: KE442
+출국일: 2027-08-12
+호텔: ARAVELLE SUITES
+호텔주소: 18 Pham Hung, My Dinh, Nam Tu Liem, Hanoi, Vietnam
+숙소유형: Hotel
+도시: Hanoi
+
+※ 전자비자·비자·양자면제는 고르지 마세요. 이번 일정은 단방향면제만 해당합니다.`;
+
+        function copyPaiMemo(){
+            navigator.clipboard.writeText(PAI_MEMO).then(() => showToast('PAI 입력 메모가 복사되었습니다.')).catch(() => showToast('복사에 실패했습니다. 화면의 정보를 직접 입력해 주세요.'));
+        }
+
+        const C_KEY = 'tm_hanoi270807_chk_v1';
+        const C_ITEMS = [
+            '여권 원본 (귀국일 기준 유효기간 6개월 이상)',
+            '여권 사본 2부 (가방·객실 분리 보관)',
+            '사전입국신고(PAI) QR 캡처·PDF (도착 72시간 전~)',
+            '동(VND) 소액 환전 + 해외겸용 카드',
+            '학교·단체 준비물 · 명찰',
+            '편한 걷기 신발 (올드쿼터·도자기촌)',
+            '8월 우기 대비 가벼운 우산·얇은 겉옷',
+            '반팔·통풍 옷 + 에어컨·차량용 겉옷',
+            '자외선 차단제·모자·선글라스',
+            '상비약·복용약·멀미약·지사제·방수밴드',
+            '세면도구 · 개인 위생용품',
+            '멀티 어댑터 (베트남 220V · A/C형)',
+            '보조배터리 (투명 지퍼백·절연테이프 / 기내 직접 휴대)',
+            '해외 로밍/eSIM · 카카오톡 비상연락 확인',
+            '여행자보험 증권(모바일) · 여정표 캡처',
+            '인천 T2 · 출발 최소 2시간 30분 전 도착'
+        ];
+
+        function renderChecklist() {
+            const c = document.getElementById('checklist-container'), saved = JSON.parse(localStorage.getItem(C_KEY) || '{}');
+            c.innerHTML = C_ITEMS.map((l,i) => {
+                const id = 'chk_'+i;
+                return `<label class="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3.5 cursor-pointer hover:bg-blue-50 transition-colors shadow-sm"><input type="checkbox" id="${id}" ${saved[id]?'checked':''} class="h-5 w-5 text-tm rounded border-slate-300 focus:ring-tm"><span class="text-sm font-bold text-slate-700">${l}</span></label>`;
+            }).join('');
+            c.querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
+                const s = JSON.parse(localStorage.getItem(C_KEY) || '{}'); s[cb.id] = cb.checked; localStorage.setItem(C_KEY, JSON.stringify(s));
+            }));
+        }
+        renderChecklist();
+
+        function promptResetChecklist() { document.getElementById('custom-confirm').classList.remove('hidden'); document.getElementById('custom-confirm').classList.add('flex'); }
+        function closeConfirmModal() { document.getElementById('custom-confirm').classList.add('hidden'); document.getElementById('custom-confirm').classList.remove('flex'); }
+        function executeResetChecklist() { localStorage.removeItem(C_KEY); renderChecklist(); closeConfirmModal(); showToast('체크리스트가 초기화되었습니다.'); }
+
+        const m = document.getElementById('travel-memo'), M_KEY = 'tm_hanoi270807_memo';
+        if(m) { m.value = localStorage.getItem(M_KEY) || ''; m.addEventListener('input', () => localStorage.setItem(M_KEY, m.value)); }
+
+        function shareLink() {
+            const u = window.location.href;
+            if(navigator.share) navigator.share({title:'고달초 하노이·하롱베이 가이드북', url:u}).catch(()=>{});
+            else navigator.clipboard.writeText(u).then(() => showToast('주소가 복사되었습니다. 카카오톡에 붙여넣기 하세요!'));
+        }
+
+        const PRINT_FILENAME = '270807_하노이_일정표';
+        const PAGE_TITLE = document.title;
+        window.addEventListener('beforeprint', () => { document.title = PRINT_FILENAME; });
+        window.addEventListener('afterprint', () => { document.title = PAGE_TITLE; });
+
+        const TM_GUIDEBOOK_SLUG = '270807_hanoi';
+        const TM_GUIDEBOOK_NAME = '고달초 하노이·하롱베이';
+        const TM_CLIENT_NAME = '고달초'; // 무단공유 안내 [단체명]
+        document.querySelectorAll('.tm-client-name').forEach((el) => { el.textContent = TM_CLIENT_NAME; });
+        const TM_KAKAO_ID = 'inseodaeun';
+        async function connectTmKakaoId() {
+            trackTmInquiry('kakao_id');
+            try {
+                await navigator.clipboard.writeText(TM_KAKAO_ID);
+                showToast('카톡 ID inseodaeun 복사됨 · 카카오톡에서 검색해 친구추가');
+            } catch (e) {
+                window.prompt('카톡 ID를 복사하세요', TM_KAKAO_ID);
+            }
+        }
+        function openTmInquiryModal() {
+            const m = document.getElementById('tm-inquiry-modal');
+            if (!m) return;
+            const smsLink = document.getElementById('tm-sms-inquiry-link');
+            if (smsLink) {
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+                const body = encodeURIComponent(`[${TM_GUIDEBOOK_NAME} 가이드북 보고 문의드립니다]\n• 단체/모임명: \n• 희망 여행지: \n• 예상 인원 / 시기: `);
+                smsLink.href = `sms:010-4249-4026${isIOS ? '&' : '?'}body=${body}`;
+            }
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            trackTmInquiry('modal_open');
+        }
+        function closeTmInquiryModal() {
+            const m = document.getElementById('tm-inquiry-modal');
+            if (!m) return;
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function trackTmInquiry(action) {
+            try {
+                if (typeof gtag === 'function') {
+                    gtag('event', 'tm_guidebook_inquiry', {
+                        event_category: 'lead',
+                        event_label: `${TM_GUIDEBOOK_SLUG}_${action}`
+                    });
+                }
+            } catch (e) {}
+        }
+        async function initTmViewCounter() {
+            const els = document.querySelectorAll('.tm-view-count-val');
+            if (!els.length) return;
+            const hitKey = 'tm_hit_' + TM_GUIDEBOOK_SLUG;
+            const cacheKey = 'tm_cnt_' + TM_GUIDEBOOK_SLUG;
+            const alreadyHit = sessionStorage.getItem(hitKey);
+            let count = null;
+            try {
+                const mode = alreadyHit ? 'get' : 'hit';
+                const res = await fetch(`https://abacus.jasoncameron.dev/${mode}/tourmaker.kr/${TM_GUIDEBOOK_SLUG}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (typeof data.value === 'number') {
+                        count = data.value;
+                        sessionStorage.setItem(hitKey, '1');
+                    }
+                }
+            } catch (e) {}
+            if (count === null || count === 0) {
+                try {
+                    const res2 = await fetch(`https://tally.yuki.sh/hits/tourmaker/${TM_GUIDEBOOK_SLUG}.json${alreadyHit ? '?mode=read' : ''}`);
+                    if (res2.ok) {
+                        const data2 = await res2.json();
+                        if (typeof data2.visit === 'number') {
+                            count = data2.visit;
+                            sessionStorage.setItem(hitKey, '1');
+                        }
+                    }
+                } catch (e) {}
+            }
+            if (count !== null && count > 0) {
+                localStorage.setItem(cacheKey, String(count));
+            } else {
+                count = parseInt(localStorage.getItem(cacheKey) || '1', 10) || 1;
+            }
+            els.forEach(el => { el.textContent = count.toLocaleString(); });
+        }
+        initTmViewCounter();
+
+        // ==========================================
+        // [투어메이커] 지적재산권 콘솔 경고 + 도용 입증용 핑거프린트 트랩
+        // ==========================================
+        (function initTourmakerIpNotice() {
+            if (window.__TM_IP_NOTICE__) return;
+            window.__TM_IP_NOTICE__ = true;
+            try {
+                console.log(
+                    '%c⛔ TOURMAKER SMART GUIDEBOOK — 지적재산권 보호 문서',
+                    'color:#fff;background:#004098;font-weight:800;padding:10px 14px;border-radius:6px;font-size:13px;'
+                );
+                console.log(
+                    '%c본 문서의 HTML·CSS·JS 구조, UI/UX, 인쇄 레이아웃, ESG 대시보드, D-14 보안 잠금, 지도 동선, 문의 모달 등은 (주)투어메이커의 고유 저작물입니다.\n한국저작권위원회 저작권 등록번호 C-2026-059022 (등록일 2026.11.12)\n무단 복제·소스 도용·재배포·유사 서비스 제작 시 민·형사상 법적 조치가 진행될 수 있습니다.\n© 2026 이재명 · 투어메이커 · tourmaker.kr',
+                    'color:#004098;font-weight:600;line-height:1.7;font-size:12px;'
+                );
+            } catch (e) { /* ignore */ }
+
+            if (!document.querySelector('[data-tm-ip-trap="C-2026-059022"]')) {
+                const trap = document.createElement('div');
+                trap.className = 'tm-ip-fingerprint tm-sgb-core-v2026 tm-layout-signature';
+                trap.setAttribute('data-tm-ip-trap', 'C-2026-059022');
+                trap.setAttribute('data-tm-owner', 'tourmaker');
+                trap.setAttribute('data-tm-platform', 'smart-guidebook');
+                trap.setAttribute('aria-hidden', 'true');
+                trap.style.cssText = 'position:absolute;left:-99999px;top:auto;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;';
+                trap.textContent = 'TOURMAKER_IP_PROTECTED_C-2026-059022';
+                (document.body || document.documentElement).appendChild(trap);
+            }
+        })();
+
+        // ==========================================
+        // [투어메이커] 경량 복사·우클릭 차단 + 스마트 보안 잠금
+        // 잠금: 출발 2주 전(D-14)보다 이전이면 MMDD 비번 요구 / D-14부터 자동 해제
+        // ==========================================
+        (function initSecurityShield() {
+            const isEditable = (el) => {
+                if (!el) return false;
+                const tag = (el.tagName || '').toUpperCase();
+                return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
+            };
+            document.addEventListener('contextmenu', (e) => {
+                if (isEditable(e.target)) return;
+                e.preventDefault();
+            });
+            document.addEventListener('selectstart', (e) => {
+                if (isEditable(e.target)) return;
+                e.preventDefault();
+            });
+            document.addEventListener('dragstart', (e) => {
+                if (isEditable(e.target)) return;
+                e.preventDefault();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (isEditable(e.target)) return;
+                const key = (e.key || '').toUpperCase();
+                const mod = e.ctrlKey || e.metaKey;
+                if (
+                    key === 'F12' ||
+                    (mod && e.shiftKey && ['I', 'J', 'C'].includes(key)) ||
+                    (mod && ['C', 'U', 'S'].includes(key))
+                ) {
+                    e.preventDefault();
+                    if (typeof showToast === 'function') {
+                        showToast('🔒 투어메이커 저작권 보호 문서로 복사 및 소스 열람이 제한됩니다.');
+                    }
+                }
+            });
+        })();
+
+        (function initSmartSecurityLock() {
+            const AUTO_PASS_MMDD = '0807';
+            function setLockVisible(on) {
+                const modal = document.getElementById('guidebook-lock-modal');
+                if (!modal) return;
+                modal.classList.toggle('hidden', !on);
+                modal.classList.toggle('flex', on);
+                document.documentElement.style.overflow = on ? 'hidden' : '';
+                document.body.style.overflow = on ? 'hidden' : '';
+            }
+            function shouldRequirePassword() {
+                const today = getGuidebookToday();
+                if (ymdDiffDays(EVENT_START, today) > 14) return true;
+                if (today > EVENT_END) return true;
+                return false;
+            }
+            function unlockStorageKey(today) {
+                if (today > EVENT_END) return 'tm_unlocked_after_' + EVENT_END;
+                return 'tm_unlocked_' + EVENT_START;
+            }
+            function checkLockCondition() {
+                const today = getGuidebookToday();
+                const unlocked = localStorage.getItem(unlockStorageKey(today)) === 'true';
+                if (shouldRequirePassword() && !unlocked) {
+                    setLockVisible(true);
+                    const input = document.getElementById('lock-password-input');
+                    if (input) setTimeout(() => input.focus(), 80);
+                } else {
+                    setLockVisible(false);
+                }
+            }
+            window.verifyGuidebookPassword = function () {
+                const inputEl = document.getElementById('lock-password-input');
+                const errorMsg = document.getElementById('lock-error-msg');
+                const inputVal = (inputEl?.value || '').trim();
+                if (inputVal === AUTO_PASS_MMDD) {
+                    localStorage.setItem(unlockStorageKey(getGuidebookToday()), 'true');
+                    if (errorMsg) errorMsg.classList.add('hidden');
+                    setLockVisible(false);
+                    if (typeof showToast === 'function') {
+                        showToast('🔓 인증되었습니다. 가이드북을 열람합니다.');
+                    }
+                } else {
+                    if (errorMsg) errorMsg.classList.remove('hidden');
+                    if (inputEl) {
+                        inputEl.classList.add('border-rose-500', 'shake');
+                        setTimeout(() => inputEl.classList.remove('border-rose-500', 'shake'), 500);
+                        inputEl.select();
+                    }
+                }
+            };
+            document.getElementById('lock-password-input')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    window.verifyGuidebookPassword();
+                }
+            });
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', checkLockCondition);
+            } else {
+                checkLockCondition();
+            }
+        })();
+    </script>
+</body>
+</html>

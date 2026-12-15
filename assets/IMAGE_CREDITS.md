@@ -1,0 +1,21 @@
+﻿# Image Credits — 270807_hanoi
+
+- hero.jpg — Hanoi Old Quarter / summer atmosphere, Wikimedia Commons (local copy)
+- og-thumb.jpg — Hanoi landmark / Hoan Kiem area, Wikimedia Commons (local copy; distinct from hero)
+- hotel.jpg, hotel-exterior.jpg, hotel-room.jpg — Aravelle Suites (or equivalent) publicity / provided assets (local)
+- day2-badinh.jpg, day2-mausoleum.jpg — Ba Dinh / Ho Chi Minh Mausoleum area, Wikimedia Commons
+- day2-opera.jpg, day4-opera.jpg — Hanoi Opera House, Wikimedia Commons
+- day2-trainstreet.jpg — Hanoi Train Street, Wikimedia Commons
+- day2-hoankiem.jpg, day3-hoankiem.jpg — Hoan Kiem Lake, Wikimedia Commons
+- day2-36streets.jpg, day1-oldquarter.jpg, day2-oldquarter.jpg — Hanoi Old Quarter / 36 streets, Wikimedia Commons
+- day5-batrang.jpg — Bat Trang pottery village, Wikimedia Commons
+- day5-halong.jpg — Mega Grand World / gondola area reference (local)
+- day3-joseph.jpg — St Joseph Cathedral Hanoi, Wikimedia Commons
+- day3-lotte.jpg — Hanoi panoramic view, Wikimedia Commons
+- day3-thanglong.jpg — Imperial Citadel of Thang Long, Wikimedia Commons
+- day4-onepillar.jpg — One Pillar Pagoda, Wikimedia Commons
+- day2-trangan.jpg — Trang An (archive asset; not used in this itinerary body)
+- godal-logo.png, godal-logo-banner.png — 고달초등학교 (school provided / official symbol)
+- qb-logo.png — 큐비글로벌 (partner provided)
+- tourmaker-logo.png — Tourmaker brand mark
+- guidebook-qr.png — generated locally for https://indadady.github.io/270807_hanoi/
